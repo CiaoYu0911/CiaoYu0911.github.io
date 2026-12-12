@@ -905,6 +905,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     function fix() {
       if (expect !== null && Math.abs(scrollY - expect) > 2) return; // the reader scrolled; leave it
       var d = a.el.getBoundingClientRect().top - a.top;
+      if (window.__dbg) window.__dbg.push('f' + Math.round(scrollY) + ':' + Math.round(d));
       if (Math.abs(d) >= 1) {
         var sb = root.style.scrollBehavior;
         root.style.scrollBehavior = 'auto';
@@ -927,6 +928,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
     var card = document.getElementById('bcard');
     if (card) { var z = card.querySelector('.bc-zh'), e = card.querySelector('.bc-en'); if (z && e) { z.hidden = next === 'en'; e.hidden = next !== 'en'; } }
     try { localStorage.setItem('lang', next); } catch (e) {}
+    if (/dbg/.test(location.search)) {
+      window.__dbg = ['a=' + (a ? a.el.tagName + '[' + a.el.textContent.trim().slice(0, 12) + ']@' + Math.round(a.top) : 'null')];
+      addEventListener('scroll', function () { if (window.__dbg.length < 40) window.__dbg.push('s' + Math.round(scrollY)); });
+      setTimeout(function () { document.title = window.__dbg.join(' '); }, 1500);
+    }
     if (a) keep(a);
   });
 })();
