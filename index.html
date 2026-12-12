@@ -92,7 +92,7 @@ a.plain:hover { color: var(--accent); text-decoration-color: currentColor; }
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 64px; overflow-anchor: none; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
 html.lang-init body { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.75; letter-spacing: 0.02em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
@@ -913,22 +913,21 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
       }
       expect = scrollY;
     }
+    root.style.overflowAnchor = 'none'; // our own pinning replaces the browser's during the switch
     fix();
     requestAnimationFrame(fix);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { requestAnimationFrame(fix); });
     setTimeout(fix, 350);
-    setTimeout(fix, 900);
+    setTimeout(function () { fix(); root.style.overflowAnchor = ''; }, 900);
   }
   btn.addEventListener('click', function () {
     var next = root.getAttribute('data-lang') === 'en' ? 'zh' : 'en';
-    var y0s = Math.round(scrollY);
     var a = scrollY > 0 ? anchor() : null;
     apply(next);
     var card = document.getElementById('bcard');
     if (card) { var z = card.querySelector('.bc-zh'), e = card.querySelector('.bc-en'); if (z && e) { z.hidden = next === 'en'; e.hidden = next !== 'en'; } }
     try { localStorage.setItem('lang', next); } catch (e) {}
     if (a) keep(a);
-    if (/dbg/.test(location.search)) { var log = ['y0=' + y0s + ' a=' + (a ? a.el.tagName + '.' + a.el.className + '[' + a.el.textContent.trim().slice(0, 24) + ']@' + Math.round(a.top) + ' h' + Math.round(a.el.getBoundingClientRect().height) + ' nav' + Math.round(document.querySelector('nav.top').getBoundingClientRect().bottom) + ' pos' + getComputedStyle(a.el).position : 'null')]; [0, 50, 400, 1000].forEach(function (t) { setTimeout(function () { log.push(t + ':' + Math.round(scrollY) + (a ? '/' + Math.round(a.el.getBoundingClientRect().top) : '')); document.title = log.join(' '); }, t); }); }
   });
 })();
 (function () {
