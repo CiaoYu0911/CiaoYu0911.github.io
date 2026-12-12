@@ -921,12 +921,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   }
   btn.addEventListener('click', function () {
     var next = root.getAttribute('data-lang') === 'en' ? 'zh' : 'en';
+    var y0s = Math.round(scrollY);
     var a = scrollY > 0 ? anchor() : null;
     apply(next);
     var card = document.getElementById('bcard');
     if (card) { var z = card.querySelector('.bc-zh'), e = card.querySelector('.bc-en'); if (z && e) { z.hidden = next === 'en'; e.hidden = next !== 'en'; } }
     try { localStorage.setItem('lang', next); } catch (e) {}
     if (a) keep(a);
+    if (/dbg/.test(location.search)) { var log = ['y0=' + y0s + ' a=' + (a ? a.el.tagName + '.' + a.el.className + '@' + Math.round(a.top) : 'null')]; [0, 50, 400, 1000].forEach(function (t) { setTimeout(function () { log.push(t + ':' + Math.round(scrollY) + (a ? '/' + Math.round(a.el.getBoundingClientRect().top) : '')); document.title = log.join(' '); }, t); }); }
   });
 })();
 (function () {
