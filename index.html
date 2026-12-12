@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>莊喬宇 Ciao-Yu Chuang</title>
-<meta name="description" content="莊喬宇 Ciao-Yu Chuang｜輔仁大學 人工智慧與資訊安全學程。研究 LLM 越獄偵測與 AI 安全，TW–FR 國際海報第一作者。">
+<meta name="description" content="Ciao-Yu Chuang (莊喬宇) · AI &amp; Information Security, Fu Jen Catholic University. Researching LLM jailbreak detection and AI safety; first author of a TW–FR international poster.">
 <meta name="author" content="莊喬宇 Ciao-Yu Chuang">
 <link rel="canonical" href="https://ciaoyu0911.github.io/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="莊喬宇 Ciao-Yu Chuang">
-<meta property="og:description" content="莊喬宇 Ciao-Yu Chuang｜輔仁大學 人工智慧與資訊安全學程。研究 LLM 越獄偵測與 AI 安全，TW–FR 國際海報第一作者。">
+<meta property="og:description" content="Ciao-Yu Chuang (莊喬宇) · AI &amp; Information Security, Fu Jen Catholic University. Researching LLM jailbreak detection and AI safety; first author of a TW–FR international poster.">
 <meta property="og:url" content="https://ciaoyu0911.github.io/">
 <meta property="og:image" content="https://ciaoyu0911.github.io/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -884,7 +884,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   }
   var saved = null;
   try { saved = localStorage.getItem('lang'); } catch (e) {}
-  if (saved === 'en') apply('en');
+  if (saved !== 'zh') apply('en');
   btn.addEventListener('click', function () {
     var next = root.getAttribute('data-lang') === 'en' ? 'zh' : 'en';
     apply(next);
