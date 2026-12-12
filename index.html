@@ -36,7 +36,8 @@
 }
 </style>
 <meta name="color-scheme" content="dark">
-<script>document.documentElement.setAttribute("data-theme", "dark");</script>
+<script>document.documentElement.setAttribute("data-theme", "dark");
+(function (r) { var z = false; try { z = localStorage.getItem("lang") === "zh"; } catch (e) {} if (!z) { r.classList.add("lang-init"); setTimeout(function () { r.classList.remove("lang-init"); }, 1500); } })(document.documentElement);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@400;500;700&family=Noto+Serif:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Inter:wght@400;500;600&display=swap">
@@ -92,6 +93,7 @@ a.plain:hover { color: var(--accent); text-decoration-color: currentColor; }
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+html.lang-init body { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.75; letter-spacing: 0.02em; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
 a { color: inherit; }
@@ -107,7 +109,7 @@ nav.top .wrap { display: flex; align-items: center; gap: 20px; padding-block: 12
 nav.top ul { list-style: none; margin: 0 0 0 auto; padding: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
 nav.top ul::-webkit-scrollbar { display: none; }
 nav.top a.tab { display: block; padding: 4px 10px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; color: var(--muted); border-radius: 6px; white-space: nowrap; }
-.lang-toggle { flex: none; padding: 4px 10px; font: 500 12px/1.4 var(--mono); letter-spacing: .06em; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.lang-toggle { flex: none; min-width: 40px; text-align: center; padding: 4px 10px; font: 500 12px/1.4 var(--mono); letter-spacing: .06em; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
 .lang-toggle:hover { border-color: var(--accent); color: var(--accent); }
 /* English mode: hide the bilingual helpers that would repeat */
 :root[data-lang="en"] h2 .en, :root[data-lang="en"] .latin, :root[data-lang="en"] .tag-en, :root[data-lang="en"] .motto .zh { display: none; }
@@ -886,10 +888,30 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   var saved = null;
   try { saved = localStorage.getItem('lang'); } catch (e) {}
   if (saved !== 'zh') apply('en');
+  root.classList.remove('lang-init');
+  // Pin the block you are reading so the page does not jump when text lengths change
+  function anchor() {
+    var line = 72, best = null;
+    var els = document.querySelectorAll('main li, main p, main h2, main h3, main figure, header p, header h1');
+    for (var i = 0; i < els.length; i++) {
+      var r = els[i].getBoundingClientRect();
+      if (r.height && r.bottom > line) { best = { el: els[i], top: r.top }; break; }
+    }
+    return best;
+  }
   btn.addEventListener('click', function () {
     var next = root.getAttribute('data-lang') === 'en' ? 'zh' : 'en';
+    var a = scrollY > 0 ? anchor() : null;
     apply(next);
     try { localStorage.setItem('lang', next); } catch (e) {}
+    if (a) requestAnimationFrame(function () {
+      var d = a.el.getBoundingClientRect().top - a.top;
+      if (Math.abs(d) < 1) return;
+      var sb = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      scrollTo(0, scrollY + d);
+      root.style.scrollBehavior = sb;
+    });
   });
 })();
 (function () {
