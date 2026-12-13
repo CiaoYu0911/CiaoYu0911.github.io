@@ -492,8 +492,8 @@ h2 .no { color: var(--accent); }
 .hl-card::before { z-index: 2; }
 .hl-photo { background: var(--line); }
 .flow li.out .stop { border-left-color: #ff8a7a; }
-.flow li.out .pass { border-left-color: #8b919a; }
-.flow li.out .pass b { color: var(--ink); }
+.flow li.out .pass { border-left-color: var(--ok); }
+.flow li.out .pass b { color: var(--ok); }
 .flow li.out .stop b { color: #ff8a7a; }
 #journey { --gold: #ffd166; }
 
@@ -508,85 +508,6 @@ h2 .no { color: var(--accent); }
 .jt { margin: 0 0 12px; font-size: 13.5px; font-weight: 600; letter-spacing: .02em; color: var(--accent); }
 :root[data-lang="en"] .jt { font-family: var(--geo); letter-spacing: .01em; }
 @media (max-width: 760px) { .jt { margin: -2px 0 8px; } }
-</style>
-<style id="v2">
-/* v2: dark-architecture palette, one accent per section, flat cards */
-:root[data-theme="dark"] {
-  --bg: #0c0e11; --surface: #13161a; --line: #262b32; --line2: #323842;
-  --ink: #ebe8e2; --muted: #a2a7ae;
-  --accent: #8EA4FF; --accent-soft: color-mix(in srgb, var(--accent) 16%, #0c0e11);
-  --ok: #6fd3a8; --ok-soft: color-mix(in srgb, #6fd3a8 14%, #0c0e11);
-  --gold: #ffd166; --gold-soft: color-mix(in srgb, #ffd166 14%, #0c0e11);
-}
-/* the avatar keeps the original lavender, same as the global accent */
-/* one color per section */
-#research   { --accent: #8EA4FF; }
-#tech       { --accent: #f4a261; }
-#leadership { --accent: #7cc4ff; }
-#media      { --accent: #f28cb1; }
-#journey    { --accent: #ffd166; }
-#research, #tech, #leadership, #media, #journey { --accent-soft: color-mix(in srgb, var(--accent) 16%, #0c0e11); }
-/* section heads: number, title, one grey line, hairline */
-.sec-head { padding-bottom: 14px; border-bottom: 1px solid var(--line); row-gap: 6px; }
-.sec-head .hint { flex-basis: 100%; margin: 0; font-size: 13.5px; line-height: 1.5; letter-spacing: .02em; color: var(--muted); }
-h3::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 9px; border-radius: 2px; background: var(--accent); vertical-align: .12em; }
-/* cards: 1px line, 3px left bar in the section color, faint wash, no shadow */
-#leadership .cols > div, .cert, .links a, .contact, .flow {
-  border-radius: 10px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 11%, var(--surface)), var(--surface) 65%);
-}
-#leadership .cols > div, .cert, .links a, .contact { position: relative; overflow: hidden; }
-#leadership .cols > div::before, .cert::before, .links a::before, .contact::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
-.pub.is-wait::before { background: var(--accent); }
-.pub:hover, .hl-card:hover { box-shadow: none; transform: translateY(-1px); border-color: var(--line2); }
-.links a:hover { border-color: var(--line2); }
-.hl-card { border-radius: 10px; }
-.hl-card::before { inset: 0 auto 0 0; width: 3px; height: auto; background: var(--accent); }
-.pub-stats { border-radius: 10px; }
-/* research flow: dots on a line */
-.flow ol { position: relative; gap: 22px; padding-top: 24px; }
-.flow ol::before { content: ""; position: absolute; left: 5px; right: 5px; top: 5px; height: 1px; background: var(--line2); }
-.flow li { padding: 0; border: 0; border-radius: 0; text-align: left; justify-content: flex-start; background: none; }
-.flow li::after { content: ""; position: absolute; left: 0; top: -24px; width: 10px; height: 10px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--muted); box-sizing: border-box; }
-.flow li + li::before { content: none; }
-.flow li.guard { background: none; border: 0; }
-.flow li.guard::after { background: var(--accent); border-color: var(--accent); }
-.flow li.guard b { color: var(--accent); }
-.flow li.out { gap: 6px; }
-.flow li.out span { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: none; }
-.flow li.out .pass { border-left: 3px solid var(--ok); background: none; }
-.flow li.out .stop { border-left: 3px solid #ff8a7a; background: none; }
-/* journey: flat dots */
-.journey::before { height: 1px; background: var(--line2); }
-.journey > li:last-child .jd { box-shadow: none; }
-@media (max-width: 760px) {
-  .flow ol { padding-top: 0; padding-left: 24px; }
-  .flow ol::before { left: 5px; right: auto; top: 6px; bottom: 6px; width: 1px; height: auto; }
-  .flow li::after { left: -24px; top: 5px; }
-  .flow li + li::before { content: none; }
-  .journey::before { width: 1px; height: auto; background: var(--line2); }
-}
-
-h2 .no { color: var(--accent); }
-/* research cards stay plain, as on the original site */
-.pub { border-radius: 12px; background: var(--surface); }
-
-/* v8 fixes */
-.hl-card { background: var(--surface); }
-.hl-card::before { z-index: 2; }
-.hl-photo { background: var(--line); }
-.flow li.out .stop { border-left-color: #ff8a7a; }
-.flow li.out .pass { border-left-color: var(--ok); }
-.flow li.out .pass b { color: var(--ok); }
-.flow li.out .stop b { color: #ff8a7a; }
-#journey { --gold: #ffd166; }
-
-/* v9: seen in a real browser */
-.medals { justify-content: center; }
-.badge-flag { width: 100%; }
-.badge-flag small { white-space: normal; text-align: center; line-height: 1.3; }
-#leadership .cols > div { align-self: start; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 7%, var(--surface)), var(--surface) 55%); }
-
 </style>
 </head>
 <body>
@@ -722,7 +643,7 @@ h2 .no { color: var(--accent); }
   </section>
   <section id="research">
     <div class="wrap">
-      <div class="sec-head"><h2><span class="no">01</span>研究與論文<span class="en">Research &amp; Publications</span></h2><p class="hint">在模型回答之前攔下越獄攻擊</p><p class="hint">在模型回答之前攔下越獄攻擊</p></div>
+      <div class="sec-head"><h2><span class="no">01</span>研究與論文<span class="en">Research &amp; Publications</span></h2><p class="hint">在模型回答之前攔下越獄攻擊</p></div>
       <figure class="flow">
         <figcaption>我們在研究什麼</figcaption>
         <ol>
@@ -787,7 +708,7 @@ h2 .no { color: var(--accent); }
 
   <section id="tech">
     <div class="wrap">
-      <div class="sec-head"><h2><span class="no">02</span>科技與創新<span class="en">Technology &amp; Innovation</span></h2><p class="hint">競賽、證照與技能</p><p class="hint">競賽、證照與技能</p></div>
+      <div class="sec-head"><h2><span class="no">02</span>科技與創新<span class="en">Technology &amp; Innovation</span></h2><p class="hint">競賽、證照與技能</p></div>
       <div class="cols">
         <div>
           <h3>競賽與實作</h3>
@@ -920,7 +841,7 @@ h2 .no { color: var(--accent); }
 
   <section id="leadership">
     <div class="wrap">
-      <div class="sec-head"><h2><span class="no">03</span>學業與校園<span class="en">Academics &amp; Campus</span></h2><p class="hint">成績、系學會與校園服務</p><p class="hint">成績、系學會與校園服務</p></div>
+      <div class="sec-head"><h2><span class="no">03</span>學業與校園<span class="en">Academics &amp; Campus</span></h2><p class="hint">成績、系學會與校園服務</p></div>
       <div class="cols">
         <div>
           <h3>學業表現</h3>
@@ -970,7 +891,7 @@ h2 .no { color: var(--accent); }
 
   <section id="media">
     <div class="wrap">
-      <div class="sec-head"><h2><span class="no">04</span>教學推廣與傳播<span class="en">Outreach &amp; Media</span></h2><p class="hint">偏鄉教學與影音創作</p><p class="hint">偏鄉教學與影音創作</p></div>
+      <div class="sec-head"><h2><span class="no">04</span>教學推廣與傳播<span class="en">Outreach &amp; Media</span></h2><p class="hint">偏鄉教學與影音創作</p></div>
       <div class="cols">
         <div>
           <h3>教學推廣</h3>
@@ -1004,7 +925,7 @@ h2 .no { color: var(--accent); }
 
   <section id="journey">
     <div class="wrap">
-      <div class="sec-head"><h2><span class="no">05</span>成長軌跡<span class="en">Journey</span></h2><p class="hint">一路走來的重要節點</p><p class="hint">每一年最亮眼的經歷</p></div>
+      <div class="sec-head"><h2><span class="no">05</span>成長軌跡<span class="en">Journey</span></h2></div>
       <ol class="journey">
           <li><span class="jy">2021</span><i class="jd" aria-hidden="true"></i><ul><li class="key">共同創立 FRC 校隊 8725</li><li>貓咪盃硬體組 新北冠軍 · 全國季軍</li><li>PowerTech 全國季軍</li></ul></li>
           <li><span class="jy">2022</span><i class="jd" aria-hidden="true"></i><ul><li class="key">PowerTech 新北冠軍 · 全國亞軍</li><li>台南美術館 AI 教育推廣展 參展</li></ul></li>
@@ -1018,7 +939,7 @@ h2 .no { color: var(--accent); }
 
   <section id="links">
     <div class="wrap">
-      <div class="sec-head"><h2><span class="no">06</span>聯絡與連結<span class="en">Contact &amp; Links</span></h2><p class="hint">歡迎來信，或在這些地方找到我</p><p class="hint">歡迎來信，或在這些地方找到我</p></div>
+      <div class="sec-head"><h2><span class="no">06</span>聯絡與連結<span class="en">Contact &amp; Links</span></h2><p class="hint">歡迎來信，或在這些地方找到我</p></div>
       <div class="contact">
         <b>Email</b>
         <span class="addr" id="email">413580237@cloud.fju.edu.tw</span>
@@ -1073,13 +994,6 @@ h2 .no { color: var(--accent); }
 // 中 / EN toggle: swaps every listed text node; the business card is already bilingual
 (function () {
   var T = {
-    "在模型回答之前攔下越獄攻擊": "Stopping jailbreaks before the model answers",
-    "競賽、證照與技能": "Competitions, certifications and skills",
-    "成績、系學會與校園服務": "Grades, student association and campus service",
-    "偏鄉教學與影音創作": "Teaching in rural schools, and media work",
-    "一路走來的重要節點": "Milestones along the way",
-    "歡迎來信，或在這些地方找到我": "Write to me, or find me here",
-
     "偏鄉冬令營 課程組": "Rural winter camp · Volunteer Teacher",
     "Black Hat Asia · CYBERSEC 演講投稿": "Talk submissions · Black Hat Asia, CYBERSEC",
     "書卷獎 · 系排二": "Academic Excellence Award · 2nd in department",
