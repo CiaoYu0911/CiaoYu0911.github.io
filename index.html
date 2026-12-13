@@ -986,7 +986,7 @@ h2 .no { color: var(--accent); }
 <footer>
   <div class="wrap">
     <span>Always curious. Always creating.</span>
-    <span id="updated" data-date="2026-12-13">最後更新 2026.12.12</span>
+    <span id="updated" data-date="2026-12-13">最後更新 2026.12.13</span>
   </div>
 </footer>
 
@@ -1045,7 +1045,7 @@ h2 .no { color: var(--accent); }
   }
   var saved = null;
   try { saved = localStorage.getItem('lang'); } catch (e) {}
-  if (saved !== 'zh') apply('en');
+  if (saved !== 'zh') apply('en'); else stamp('zh');
   root.classList.remove('lang-init');
   // Pin the block on screen so the page does not jump when text lengths or fonts change
   function anchor() {
