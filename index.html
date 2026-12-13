@@ -243,7 +243,7 @@ ul.wins li:last-child { border-bottom: 0; }
 .medal.gold { color: var(--m-gold); }
 .medal.silver { color: var(--m-silver); }
 .medal.bronze { color: var(--m-bronze); }
-.medal text { font-family: "Jost", sans-serif; font-size: 16px; font-weight: 600; fill: #1C1404; fill-opacity: .9; text-anchor: middle; }
+.medal text { font-family: "Jost", sans-serif; font-size: 15px; font-weight: 600; fill: #241806; fill-opacity: .82; text-anchor: middle; }
 .medal text.cjk { font-family: "Noto Sans TC", sans-serif; font-size: 12.5px; font-weight: 900; }
 .badge-flag { display: grid; justify-items: center; gap: 2px; width: 50px; color: var(--accent); }
 .badge-flag svg { width: 38px; height: 46px; }
@@ -425,49 +425,162 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 }
 @media (max-width: 420px) { .links { grid-template-columns: 1fr 1fr; } .links a:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 </style>
+<style id="v2">
+/* v2: dark-architecture palette, one accent per section, flat cards */
+:root[data-theme="dark"] {
+  --bg: #0c0e11; --surface: #13161a; --line: #262b32; --line2: #323842;
+  --ink: #ebe8e2; --muted: #a2a7ae;
+  --accent: #8EA4FF; --accent-soft: color-mix(in srgb, var(--accent) 16%, #0c0e11);
+  --ok: #6fd3a8; --ok-soft: color-mix(in srgb, #6fd3a8 14%, #0c0e11);
+  --gold: #ffd166; --gold-soft: color-mix(in srgb, #ffd166 14%, #0c0e11);
+}
+/* the avatar keeps the original lavender, same as the global accent */
+/* one color per section */
+#research   { --accent: #8EA4FF; }
+#tech       { --accent: #f4a261; }
+#leadership { --accent: #7cc4ff; }
+#media      { --accent: #f28cb1; }
+#journey    { --accent: #ffd166; }
+#research, #tech, #leadership, #media, #journey { --accent-soft: color-mix(in srgb, var(--accent) 16%, #0c0e11); }
+/* section heads: number, title, one grey line, hairline */
+.sec-head { padding-bottom: 14px; border-bottom: 1px solid var(--line); row-gap: 6px; }
+.sec-head .hint { flex-basis: 100%; margin: 0; font-size: 13.5px; line-height: 1.5; letter-spacing: .02em; color: var(--muted); }
+h3::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 9px; border-radius: 2px; background: var(--accent); vertical-align: .12em; }
+/* cards: 1px line, 3px left bar in the section color, faint wash, no shadow */
+#leadership .cols > div, .cert, .links a, .contact, .flow {
+  border-radius: 10px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 11%, var(--surface)), var(--surface) 65%);
+}
+#leadership .cols > div, .cert, .links a, .contact { position: relative; overflow: hidden; }
+#leadership .cols > div::before, .cert::before, .links a::before, .contact::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+.pub.is-wait::before { background: var(--accent); }
+.pub:hover, .hl-card:hover { box-shadow: none; transform: translateY(-1px); border-color: var(--line2); }
+.links a:hover { border-color: var(--line2); }
+.hl-card { border-radius: 10px; }
+.hl-card::before { inset: 0 auto 0 0; width: 3px; height: auto; background: var(--accent); }
+.pub-stats { border-radius: 10px; }
+/* research flow: dots on a line */
+.flow ol { position: relative; gap: 22px; padding-top: 24px; }
+.flow ol::before { content: ""; position: absolute; left: 5px; right: 5px; top: 5px; height: 1px; background: var(--line2); }
+.flow li { padding: 0; border: 0; border-radius: 0; text-align: left; justify-content: flex-start; background: none; }
+.flow li::after { content: ""; position: absolute; left: 0; top: -24px; width: 10px; height: 10px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--muted); box-sizing: border-box; }
+.flow li + li::before { content: none; }
+.flow li.guard { background: none; border: 0; }
+.flow li.guard::after { background: var(--accent); border-color: var(--accent); }
+.flow li.guard b { color: var(--accent); }
+.flow li.out { gap: 6px; }
+.flow li.out span { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: none; }
+.flow li.out .pass { border-left: 3px solid var(--ok); background: none; }
+.flow li.out .stop { border-left: 3px solid #ff8a7a; background: none; }
+/* journey: flat dots */
+.journey::before { height: 1px; background: var(--line2); }
+.journey > li:last-child .jd { box-shadow: none; }
+@media (max-width: 760px) {
+  .flow ol { padding-top: 0; padding-left: 24px; }
+  .flow ol::before { left: 5px; right: auto; top: 6px; bottom: 6px; width: 1px; height: auto; }
+  .flow li::after { left: -24px; top: 5px; }
+  .flow li + li::before { content: none; }
+  .journey::before { width: 1px; height: auto; background: var(--line2); }
+}
+
+h2 .no { color: var(--accent); }
+/* research cards stay plain, as on the original site */
+.pub { border-radius: 12px; background: var(--surface); }
+
+/* v8 fixes */
+.hl-card { background: var(--surface); }
+.hl-card::before { z-index: 2; }
+.hl-photo { background: var(--line); }
+.flow li.out .stop { border-left-color: #ff8a7a; }
+.flow li.out .pass { border-left-color: #8b919a; }
+.flow li.out .pass b { color: var(--ink); }
+.flow li.out .stop b { color: #ff8a7a; }
+#journey { --gold: #ffd166; }
+
+/* v9: seen in a real browser */
+.medals { justify-content: center; }
+.badge-flag { width: 100%; }
+.badge-flag small { white-space: normal; text-align: center; line-height: 1.3; }
+#leadership .cols > div { align-self: start; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 7%, var(--surface)), var(--surface) 55%); }
+
+
+/* v10 journey themes */
+.jt { margin: 0 0 12px; font-size: 13.5px; font-weight: 600; letter-spacing: .02em; color: var(--accent); }
+:root[data-lang="en"] .jt { font-family: var(--geo); letter-spacing: .01em; }
+@media (max-width: 760px) { .jt { margin: -2px 0 8px; } }
+</style>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F6DC8C"/><stop offset=".45" stop-color="#D4A52A"/><stop offset="1" stop-color="#9C720E"/>
+    <radialGradient id="g-gold" cx=".34" cy=".3" r=".85">
+      <stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#E9B93A"/><stop offset="1" stop-color="#A8730C"/>
+    </radialGradient>
+    <linearGradient id="r-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFE7A0"/><stop offset=".5" stop-color="#E9B93A"/><stop offset="1" stop-color="#7A5206"/>
     </linearGradient>
     <symbol id="medal-gold" viewBox="0 0 36 44">
-      <path d="M11 0h6l2.5 13h-6z" fill="#27313B"/>
-      <path d="M25 0h-6l-2.5 13h6z" fill="#3E4B57"/>
-      <path d="M13.2 0h1.6l2.4 12.5h-1.6z" fill="#D4A52A" opacity=".9"/>
-      <path d="M22.8 0h-1.6l-2.4 12.5h1.6z" fill="#D4A52A" opacity=".9"/>
-      <circle cx="18" cy="29" r="13.5" fill="url(#g-gold)"/>
-      <circle cx="18" cy="29" r="13" fill="none" stroke="#8A6410" stroke-width="1"/>
-      <circle cx="18" cy="29" r="10.2" fill="none" stroke="#FFFFFF" stroke-opacity=".6" stroke-width=".8"/>
-      <circle cx="18" cy="29" r="9.4" fill="none" stroke="#8A6410" stroke-opacity=".5" stroke-width=".6"/>
+      <path d="M10.5 0h6.5l2.6 14h-6.6z" fill="#1d2430"/>
+      <path d="M25.5 0h-6.5l-2.6 14h6.6z" fill="#2a3340"/>
+      <path d="M13.1 0h1.4l2.6 13.6h-1.4z" fill="#E9B93A"/>
+      <path d="M22.9 0h-1.4l-2.6 13.6h1.4z" fill="#E9B93A"/>
+      <circle cx="18" cy="29.6" r="13.6" fill="#000" fill-opacity=".35"/>
+      <circle cx="18" cy="29" r="13.6" fill="url(#r-gold)"/>
+      <circle cx="18" cy="29" r="11.2" fill="url(#g-gold)"/>
+      <circle cx="18" cy="29" r="11.2" fill="none" stroke="#7A5206" stroke-opacity=".55" stroke-width=".7"/>
+      <ellipse cx="14.2" cy="24.4" rx="5.2" ry="2.6" transform="rotate(-28 14.2 24.4)" fill="#fff" fill-opacity=".28"/>
     </symbol>
-    <linearGradient id="g-silver" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F4F6F8"/><stop offset=".45" stop-color="#BCC4CC"/><stop offset="1" stop-color="#828C96"/>
+    <radialGradient id="g-silver" cx=".34" cy=".3" r=".85">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#C9D1D9"/><stop offset="1" stop-color="#7E8893"/>
+    </radialGradient>
+    <linearGradient id="r-silver" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F7FA"/><stop offset=".5" stop-color="#C9D1D9"/><stop offset="1" stop-color="#56606B"/>
     </linearGradient>
     <symbol id="medal-silver" viewBox="0 0 36 44">
-      <path d="M11 0h6l2.5 13h-6z" fill="#27313B"/>
-      <path d="M25 0h-6l-2.5 13h6z" fill="#3E4B57"/>
-      <path d="M13.2 0h1.6l2.4 12.5h-1.6z" fill="#BCC4CC" opacity=".9"/>
-      <path d="M22.8 0h-1.6l-2.4 12.5h1.6z" fill="#BCC4CC" opacity=".9"/>
-      <circle cx="18" cy="29" r="13.5" fill="url(#g-silver)"/>
-      <circle cx="18" cy="29" r="13" fill="none" stroke="#6F7882" stroke-width="1"/>
-      <circle cx="18" cy="29" r="10.2" fill="none" stroke="#FFFFFF" stroke-opacity=".6" stroke-width=".8"/>
-      <circle cx="18" cy="29" r="9.4" fill="none" stroke="#6F7882" stroke-opacity=".5" stroke-width=".6"/>
+      <path d="M10.5 0h6.5l2.6 14h-6.6z" fill="#1d2430"/>
+      <path d="M25.5 0h-6.5l-2.6 14h6.6z" fill="#2a3340"/>
+      <path d="M13.1 0h1.4l2.6 13.6h-1.4z" fill="#C9D1D9"/>
+      <path d="M22.9 0h-1.4l-2.6 13.6h1.4z" fill="#C9D1D9"/>
+      <circle cx="18" cy="29.6" r="13.6" fill="#000" fill-opacity=".35"/>
+      <circle cx="18" cy="29" r="13.6" fill="url(#r-silver)"/>
+      <circle cx="18" cy="29" r="11.2" fill="url(#g-silver)"/>
+      <circle cx="18" cy="29" r="11.2" fill="none" stroke="#56606B" stroke-opacity=".55" stroke-width=".7"/>
+      <ellipse cx="14.2" cy="24.4" rx="5.2" ry="2.6" transform="rotate(-28 14.2 24.4)" fill="#fff" fill-opacity=".28"/>
     </symbol>
-    <linearGradient id="g-bronze" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#EDB58A"/><stop offset=".45" stop-color="#BF7A45"/><stop offset="1" stop-color="#875026"/>
+    <radialGradient id="g-bronze" cx=".34" cy=".3" r=".85">
+      <stop offset="0" stop-color="#FFD9BA"/><stop offset=".5" stop-color="#CC834B"/><stop offset="1" stop-color="#7F441D"/>
+    </radialGradient>
+    <linearGradient id="r-bronze" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6BE92"/><stop offset=".5" stop-color="#CC834B"/><stop offset="1" stop-color="#58300F"/>
     </linearGradient>
     <symbol id="medal-bronze" viewBox="0 0 36 44">
-      <path d="M11 0h6l2.5 13h-6z" fill="#27313B"/>
-      <path d="M25 0h-6l-2.5 13h6z" fill="#3E4B57"/>
-      <path d="M13.2 0h1.6l2.4 12.5h-1.6z" fill="#BF7A45" opacity=".9"/>
-      <path d="M22.8 0h-1.6l-2.4 12.5h1.6z" fill="#BF7A45" opacity=".9"/>
-      <circle cx="18" cy="29" r="13.5" fill="url(#g-bronze)"/>
-      <circle cx="18" cy="29" r="13" fill="none" stroke="#74441F" stroke-width="1"/>
-      <circle cx="18" cy="29" r="10.2" fill="none" stroke="#FFFFFF" stroke-opacity=".6" stroke-width=".8"/>
-      <circle cx="18" cy="29" r="9.4" fill="none" stroke="#74441F" stroke-opacity=".5" stroke-width=".6"/>
+      <path d="M10.5 0h6.5l2.6 14h-6.6z" fill="#1d2430"/>
+      <path d="M25.5 0h-6.5l-2.6 14h6.6z" fill="#2a3340"/>
+      <path d="M13.1 0h1.4l2.6 13.6h-1.4z" fill="#CC834B"/>
+      <path d="M22.9 0h-1.4l-2.6 13.6h1.4z" fill="#CC834B"/>
+      <circle cx="18" cy="29.6" r="13.6" fill="#000" fill-opacity=".35"/>
+      <circle cx="18" cy="29" r="13.6" fill="url(#r-bronze)"/>
+      <circle cx="18" cy="29" r="11.2" fill="url(#g-bronze)"/>
+      <circle cx="18" cy="29" r="11.2" fill="none" stroke="#58300F" stroke-opacity=".55" stroke-width=".7"/>
+      <ellipse cx="14.2" cy="24.4" rx="5.2" ry="2.6" transform="rotate(-28 14.2 24.4)" fill="#fff" fill-opacity=".28"/>
+    </symbol>
+    <radialGradient id="g-honor" cx=".34" cy=".3" r=".85">
+      <stop offset="0" stop-color="#36407A"/><stop offset="1" stop-color="#161B36"/>
+    </radialGradient>
+    <linearGradient id="r-honor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E9EDFF"/><stop offset=".5" stop-color="#9DAFFF"/><stop offset="1" stop-color="#5A69C4"/>
+    </linearGradient>
+    <symbol id="medal-honor" viewBox="0 0 36 44">
+      <path d="M10.5 0h6.5l2.6 14h-6.6z" fill="#1d2430"/>
+      <path d="M25.5 0h-6.5l-2.6 14h6.6z" fill="#2a3340"/>
+      <path d="M13.1 0h1.4l2.6 13.6h-1.4z" fill="#9DAFFF"/>
+      <path d="M22.9 0h-1.4l-2.6 13.6h1.4z" fill="#9DAFFF"/>
+      <circle cx="18" cy="29.6" r="13.6" fill="#000" fill-opacity=".35"/>
+      <circle cx="18" cy="29" r="13.6" fill="url(#r-honor)"/>
+      <circle cx="18" cy="29" r="11.2" fill="url(#g-honor)"/>
+      <path d="M18.00 22.6 L19.70 26.90 L24.30 27.18 L20.75 30.10 L21.90 34.55 L18.00 32.08 L14.10 34.55 L15.25 30.10 L11.70 27.18 L16.30 26.90Z" fill="url(#r-honor)"/>
+      <ellipse cx="14.2" cy="24.4" rx="5.2" ry="2.6" transform="rotate(-28 14.2 24.4)" fill="#fff" fill-opacity=".12"/>
     </symbol>
     <symbol id="flag" viewBox="0 0 36 44">
       <path d="M8 4v38" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
@@ -530,7 +643,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   </section>
   <section id="research">
     <div class="wrap">
-      <div class="sec-head"><h2><span class="no">01</span>研究與論文<span class="en">Research &amp; Publications</span></h2></div>
+      <div class="sec-head"><h2><span class="no">01</span>研究與論文<span class="en">Research &amp; Publications</span></h2><p class="hint">在模型回答之前攔下越獄攻擊</p></div>
       <figure class="flow">
         <figcaption>我們在研究什麼</figcaption>
         <ol>
@@ -595,14 +708,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 
   <section id="tech">
     <div class="wrap">
-      <div class="sec-head"><h2><span class="no">02</span>科技與創新<span class="en">Technology &amp; Innovation</span></h2></div>
+      <div class="sec-head"><h2><span class="no">02</span>科技與創新<span class="en">Technology &amp; Innovation</span></h2><p class="hint">競賽、證照與技能</p></div>
       <div class="cols">
         <div>
           <h3>競賽與實作</h3>
           <ul class="wins">
             <li>
               <div class="medals">
-                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#flag"/></svg><small>決賽入圍</small></span>
+                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-honor"/></svg><small>決賽入圍</small></span>
               </div>
               <span class="win-title">法國巴黎人壽校園黑客松<span class="sub">第四屆 · 140 多隊取前 10 · 作品「導航星」 · 負責越獄防禦器 · 決賽進行中</span></span>
               <span class="year">2026</span>
@@ -616,28 +729,28 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
             </li>
             <li>
               <div class="medals">
-                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#flag"/></svg><small>創始成員</small></span>
+                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-honor"/></svg><small>創始成員</small></span>
               </div>
               <span class="win-title">FRC 機器人校隊 Team 8725<span class="sub">共同成立第一屆 FIRST Robotics Competition 校隊</span></span>
               <span class="year">2021</span>
             </li>
             <li>
               <div class="medals">
-                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#flag"/></svg><small>決賽前 10</small></span>
+                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-honor"/></svg><small>決賽前 10</small></span>
               </div>
               <span class="win-title">【和順領航】輔大創新創業競賽<span class="sub">第一屆 · 作品「桌迷」</span></span>
               <span class="year">2026</span>
             </li>
             <li>
               <div class="medals">
-                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#flag"/></svg><small>複賽</small></span>
+                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-honor"/></svg><small>複賽</small></span>
               </div>
               <span class="win-title">新竹縣「青春靚點子」全國學生創業挑戰賽<span class="sub">前 28 強 · 作品「桌迷」</span></span>
               <span class="year">2026</span>
             </li>
             <li>
               <div class="medals">
-                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#flag"/></svg><small>複賽</small></span>
+                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-honor"/></svg><small>複賽</small></span>
               </div>
               <span class="win-title">IMP 2026 振鋒 AI 數位信任專題研創獎<span class="sub">入圍複賽 · 作品「桌迷」</span></span>
               <span class="year">2026</span>
@@ -728,7 +841,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 
   <section id="leadership">
     <div class="wrap">
-      <div class="sec-head"><h2><span class="no">03</span>學業與校園<span class="en">Academics &amp; Campus</span></h2></div>
+      <div class="sec-head"><h2><span class="no">03</span>學業與校園<span class="en">Academics &amp; Campus</span></h2><p class="hint">成績、系學會與校園服務</p></div>
       <div class="cols">
         <div>
           <h3>學業表現</h3>
@@ -778,7 +891,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 
   <section id="media">
     <div class="wrap">
-      <div class="sec-head"><h2><span class="no">04</span>教學推廣與傳播<span class="en">Outreach &amp; Media</span></h2></div>
+      <div class="sec-head"><h2><span class="no">04</span>教學推廣與傳播<span class="en">Outreach &amp; Media</span></h2><p class="hint">偏鄉教學與影音創作</p></div>
       <div class="cols">
         <div>
           <h3>教學推廣</h3>
@@ -812,21 +925,21 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 
   <section id="journey">
     <div class="wrap">
-      <div class="sec-head"><h2><span class="no">05</span>成長軌跡<span class="en">Journey</span></h2></div>
+      <div class="sec-head"><h2><span class="no">05</span>成長軌跡<span class="en">Journey</span></h2><p class="hint">每一年最亮眼的經歷</p></div>
       <ol class="journey">
-          <li><span class="jy">2021</span><i class="jd" aria-hidden="true"></i><ul><li class="key">共同創立 FRC 校隊 8725</li><li>貓咪盃硬體組 全國季軍</li></ul></li>
-          <li><span class="jy">2022</span><i class="jd" aria-hidden="true"></i><ul><li class="key">PowerTech 全國亞軍</li><li>SITCON 2022</li><li>台南美術館 AI 教育推廣展 參展</li></ul></li>
-          <li><span class="jy">2023</span><i class="jd" aria-hidden="true"></i><ul><li>新北市科展 優等</li><li>COSCUP 2023</li><li>InnovArt AI 營隊 助教</li></ul></li>
-          <li><span class="jy">2024</span><i class="jd" aria-hidden="true"></i><ul><li class="key">進入輔大 AI 與資安學程</li><li>教育電台 助理主持人</li><li>ESG 提案 全國銀獎</li></ul></li>
-          <li><span class="jy">2025</span><i class="jd" aria-hidden="true"></i><ul><li class="key">系學會副會長</li><li>ASUS × Dcard 校園特派員</li><li>YouTube Creator Collective</li><li>HITCON · CYBERSEC</li></ul></li>
-          <li><span class="jy">2026</span><i class="jd" aria-hidden="true"></i><ul><li class="key">TW–FR 國際海報 第一作者</li><li>AMEE 2026 發表</li><li>Black Hat Asia 投稿</li><li>CYBERSEC 2027 演講投稿</li><li>書卷獎</li><li>資安實務課程 助教</li><li>創業競賽 決賽 ×2</li></ul></li>
+          <li><span class="jy">2021</span><i class="jd" aria-hidden="true"></i><ul><li class="key">共同創立 FRC 校隊 8725</li><li>貓咪盃硬體組 新北冠軍 · 全國季軍</li><li>PowerTech 全國季軍</li></ul></li>
+          <li><span class="jy">2022</span><i class="jd" aria-hidden="true"></i><ul><li class="key">PowerTech 新北冠軍 · 全國亞軍</li><li>台南美術館 AI 教育推廣展 參展</li></ul></li>
+          <li><span class="jy">2023</span><i class="jd" aria-hidden="true"></i><ul><li class="key">新北市科展 優等</li><li>InnovArt AI 營隊 助教</li></ul></li>
+          <li><span class="jy">2024</span><i class="jd" aria-hidden="true"></i><ul><li class="key">進入輔大 AI 與資安學程</li><li class="key">ESG 提案 全國銀獎</li><li>教育電台 助理主持人</li><li>YouTube Shorts 校園大賞</li></ul></li>
+          <li><span class="jy">2025</span><i class="jd" aria-hidden="true"></i><ul><li class="key">系學會副會長</li><li>偏鄉冬令營 課程組</li><li>YouTube Creator Collective</li><li>ASUS × Dcard 校園特派員</li></ul></li>
+          <li><span class="jy">2026</span><i class="jd" aria-hidden="true"></i><ul><li class="key">TW–FR 國際海報 第一作者</li><li class="key">AMEE 2026 發表</li><li>Black Hat Asia · CYBERSEC 演講投稿</li><li>創業競賽 決賽 ×2</li><li>書卷獎 · 系排二</li><li>資安實務課程 助教</li></ul></li>
       </ol>
     </div>
   </section>
 
   <section id="links">
     <div class="wrap">
-      <div class="sec-head"><h2><span class="no">06</span>聯絡與連結<span class="en">Contact &amp; Links</span></h2></div>
+      <div class="sec-head"><h2><span class="no">06</span>聯絡與連結<span class="en">Contact &amp; Links</span></h2><p class="hint">歡迎來信，或在這些地方找到我</p></div>
       <div class="contact">
         <b>Email</b>
         <span class="addr" id="email">413580237@cloud.fju.edu.tw</span>
@@ -873,7 +986,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 <footer>
   <div class="wrap">
     <span>Always curious. Always creating.</span>
-    <span id="updated" data-date="2026-12-12">最後更新 2026.12.12</span>
+    <span id="updated" data-date="2026-12-13">最後更新 2026.12.12</span>
   </div>
 </footer>
 
@@ -881,6 +994,19 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
 // 中 / EN toggle: swaps every listed text node; the business card is already bilingual
 (function () {
   var T = {
+    "偏鄉冬令營 課程組": "Rural winter camp · Volunteer Teacher",
+    "Black Hat Asia · CYBERSEC 演講投稿": "Talk submissions · Black Hat Asia, CYBERSEC",
+    "書卷獎 · 系排二": "Academic Excellence Award · 2nd in department",
+    "貓咪盃硬體組 新北冠軍 · 全國季軍": "Cat Cup (MOE computing contest), hardware · New Taipei 1st, National 3rd",
+    "PowerTech 新北冠軍 · 全國亞軍": "PowerTech · New Taipei 1st, National 2nd",
+
+    "在模型回答之前攔下越獄攻擊": "Stopping jailbreaks before the model answers",
+    "競賽、證照與技能": "Competitions, certifications and skills",
+    "成績、系學會與校園服務": "Grades, student association and campus service",
+    "偏鄉教學與影音創作": "Teaching in rural schools, and media work",
+    "每一年最亮眼的經歷": "Highlights from each year",
+    "歡迎來信，或在這些地方找到我": "Write to me, or find me here",
+
   "我的部分：訓練並測試中文 BERT 分類模型，把住院醫師反思分到 Bloom 五個層級": "My part: trained and tested the Chinese BERT classifier that sorts residents' reflections into Bloom's five levels",
   "IMP 2026 振鋒 AI 數位信任專題研創獎": "AI Digital Trust Project Award, IMP 2026 (International Conference on Information Management & Practice, Taiwan)",
   "入圍複賽 · 作品「桌迷」": "Semifinalist · project “TablePhile”","負責與其他系洽談合辦活動 · 代表系上出席理工學院代聯會": "Negotiated joint events with other departments · represented the department on the College of Science & Engineering student council", "學生會 全校新生茶會 隊輔": "Group leader, campus-wide new-student welcome, Student Union", "100 多位新生": "100+ first-year students", "復活節找彩蛋 負責人": "Lead organizer, Easter Egg Hunt", "理工學院學生代表會主辦 · 全院各系參與": "Run by the College of Science & Engineering student council · college-wide", "耶誕舞會 副總召": "Deputy lead, Christmas Ball", "與其他五系合辦": "Co-hosted with five other departments", "大學三年級": "Undergraduate, Year 3 (expected 2028)", "苗栗縣文苑國小 · 41 位學童 · 三天營隊 · 課程教學與繪本時間": "Wenyuan Elementary School, Miaoli · 3-day camp for 41 students · lessons and picture-book sessions", "課程組": "Volunteer Teacher", "竹友會返鄉服務隊 寒假冬令營": "Rural Winter Camp, Fu Jen Hsinchu–Miaoli Alumni Association", "苗栗縣文苑國小 · 一到四年級 38 位學童 · 三天免費營隊 · 負責課程、科學實驗與手作 DIY": "Wenyuan Elementary School, Miaoli · free 3-day camp for 38 students in grades 1–4 · taught lessons, science experiments and hands-on crafts", "113–114": "2024–2026", "115-1": "Fall 2026", "· 系排 2/60": "· ranked 2/60", "已發表": "Presented", "AMEE 2026 發表": "AMEE 2026 presented", "關於我": "About", "資安實務課程 助教": "TA · Security Practices course", "國際投稿": "International submissions", "海報 · 摘要 · 演講": "Poster · Abstract · Talk", "TW–FR 海報": "Taiwan–France poster", "海報 PDF": "Poster (PDF)", "專題研究 · 組長": "Capstone research · Team lead", "毛敬豪老師專題團隊：在模型輸出前偵測越獄攻擊": "Capstone team advised by Prof. Ching-Hao Mao: detecting jailbreaks before the model responds", "進行中": "Ongoing", "其他高中競賽 · 3 項": "More high-school awards · 3", "高中經歷 · 8 項": "High school · 8", "LLM 越獄偵測研究": "LLM Jailbreak Detection Research", "TW–FR 國際海報 第一作者": "Taiwan–France poster · First author", "Black Hat Asia 2027 投稿": "Black Hat Asia 2027 submission", "證照": "Certifications", "修課與技能": "Coursework & Skills", "Workshop 學生海報": "Workshop poster", "Briefings 演講投稿": "Briefings talk submission", "研討會摘要 · Short Communication": "Conference abstract · Short Communication", "共同創立 FRC 校隊 8725": "Co-founded FRC Team 8725", "高中資訊培訓班": "High-school informatics training", "2026 台法資安與 AI 聯合研究工作坊會場看板，中央研究院": "Welcome banner of the 2026 Taiwan–France Joint Research Workshop on Cybersecurity & AI, Academia Sinica", "精選": "Highlights", "成長軌跡": "Journey", "國際會議 · 第一作者": "International conference · First author", "2026 台法資安與 AI 聯合研究工作坊": "2026 Taiwan–France Joint Research Workshop on Cybersecurity & AI", "學生海報錄取：比較兩種模型透視方法，用於小型語言模型的越獄監測": "Student poster accepted: comparing two model lenses for jailbreak monitoring in a small language model", "已錄取": "Accepted", "國際資安研討會 · 共同作者": "Security conference · Co-author", "在模型產生第一個字之前，用隱藏狀態偵測越獄攻擊": "Detecting jailbreaks from hidden states before the first token is generated", "審查中": "Under review", "廣播節目 · 助理主持人": "Radio show · Assistant host", "國立教育廣播電台": "National Education Radio", "介紹 AI、深偽技術與無人機編程等科技主題": "Covering AI, deepfakes, drone programming and other tech topics", "PowerTech 全國季軍": "PowerTech · National 3rd", "貓咪盃硬體組 全國季軍": "Cat Cup (MOE computing contest), hardware · National 3rd", "PowerTech 全國亞軍": "PowerTech · National 2nd", "新北市科展 優等": "New Taipei Science Fair · Excellence Award", "進入輔大 AI 與資安學程": "Joined FJU AI & Information Security", "教育電台 助理主持人": "Education radio · Assistant host", "ESG 提案 全國銀獎": "ESG proposal · National silver", "AMEE 2026 錄取": "AMEE 2026 accepted", "Black Hat Asia 投稿": "Black Hat Asia submission", "莊喬宇在國立教育廣播電台錄音室主持節目": "Ciao-Yu hosting a show in the National Education Radio studio", "科技創新創業": "Tech startups", "人工智慧": "AI", "深偽技術": "Deepfakes", "無人機編程": "Drone programming", "校園 Campus": "Campus", "推廣 Outreach": "Outreach", "學業與校園": "Academics & Campus", "學業表現": "Academics", "幹部與服務": "Leadership Roles", "培訓營與社團 · 5 項": "Camps & clubs · 5", "其他高中經歷 · 4 項": "More from high school · 4", "教學推廣與傳播": "Outreach & Media", "教學推廣": "Teaching & Outreach", "影音創作": "Video & Media", "其他作品 · 2 項": "More work · 2", "研究 Research": "Research", "科技 Tech": "Tech", "領導 Leadership": "Leadership", "傳播 Media": "Media", "聯絡 Contact": "Contact", "莊喬宇": "Ciao-Yu Chuang", "輔仁大學 人工智慧與資訊安全": "Fu Jen Catholic University · AI & Information Security", "輔系 資訊管理": "Minor in Information Management", "系學會副會長": "Vice President, Student Association", "ASUS × Dcard 校園特派員": "ASUS × Dcard Campus Ambassador", "YouTube Shorts 校園大賞": "YouTube Shorts Campus Awards", "研究與論文": "Research & Publications", "國際會議投稿": "International submissions", "第一作者": "First author", "學生海報錄取": "Student poster accepted", "國際會議": "International", "第一作者暨通訊作者": "First & corresponding author", "Black Hat Asia 2027 國際資安研討會 · Briefings": "Black Hat Asia 2027 · Briefings", "投稿審查中": "Under review", "AMEE 2026 國際醫學教育研討會（維也納）": "AMEE 2026 International Conference on Health Professions Education (Vienna)", "LLM 與 RAG 應用論文": "LLM & RAG application paper", "Short Communication 錄取": "Short Communication accepted", "共同作者": "Co-author", "毛敬豪老師專題團隊": "Capstone team advised by Prof. Ching-Hao Mao", "專題組長": "Team lead", "科技與創新": "Technology & Innovation", "競賽與實作": "Competitions & Projects", "全國銀獎": "National silver", "ESG 永續淨零提案競賽": "ESG Net-Zero Proposal Competition", "優等": "Excellence Award", "新北市科展": "New Taipei City Science Fair", "農業與食品學科": "Agriculture & food science", "新北冠軍": "New Taipei City 1st", "全國亞軍": "National 2nd", "新北季軍": "New Taipei City 3rd", "全國季軍": "National 3rd", "PowerTech 科技創作競賽": "PowerTech Technology Creation Contest", "全國貓咪盃": "Cat Cup · Ministry of Education national computing contest", "硬體組": "Hardware division", "創始成員": "Founding member", "FRC 機器人校隊 Team 8725": "FRC Robotics Team 8725", "共同成立第一屆 FIRST Robotics Competition 校隊": "Co-founded the school's first FIRST Robotics Competition team", "證照與資訊能力": "Certifications & Skills", "iPAS 資安工程師": "iPAS Information Security Engineer", "初級 · 經濟部產業人才能力鑑定": "Associate level · Taiwan government certification (Ministry of Economic Affairs)", "APCS 大學程式設計先修檢測": "APCS Computer Science Proficiency Test", "觀念 3 級 · 實作 2 級": "Concepts level 3 · Implementation level 2", "Jamf Pro · Apple 裝置管理": "Jamf Pro · Apple device management", "機電整合": "Mechatronics", "Arduino 應用 · 電路設計": "Arduino · Circuit design", "4 門課程證書": "4 course certificates", "資訊年會": "Tech Conferences (Taiwan)", "教育推廣": "Education Outreach", "台南美術館 AI 教育推廣展": "AI Education Exhibition, Tainan Art Museum", "教育部 AITC 人工智慧技術及應用人才培育計畫": "Taiwan Ministry of Education AI talent program (AITC)", "參展": "Exhibitor", "InnovArt 藝創設計 AI 營隊": "InnovArt AI Design Camp", "商業週刊 × Kneron 耐能智慧": "Business Weekly × Kneron", "助教": "TA", "校園領導與服務": "Campus Leadership & Service", "大學經歷": "University", "書卷獎": "Academic Excellence Award", "系排二 · 114-2": "Ranked 2nd · Spring 2026", "學業成績 GPA 3.81 / 4.0": "GPA 3.81 / 4.0", "最近一學期": "Latest semester", "90 分以上的專業課 · 11 門": "11 major courses scored 90+ out of 100", "資安": "Security", "網路安全": "Network Security", "Apple 裝置資訊安全暨實務演練": "Apple Device Security & Practice", "智慧資安講座": "AI Security Seminar", "人工智慧概論": "Introduction to AI", "系統與軟體": "Systems & Software", "雲端應用平台概論": "Cloud Application Platforms", "程式設計（一）": "Programming I", "作業系統": "Operating Systems", "軟體工程概論": "Software Engineering", "計算機概論": "Introduction to Computer Science", "程式設計（二）": "Programming II", "物聯網概論": "Introduction to IoT", "ASUS × Dcard 第 3 屆校園特派員": "ASUS × Dcard Campus Ambassador, 3rd cohort (Dcard is Taiwan's largest student forum)", "班代、副班代": "Class representative & vice representative", "資通訊安全實務 課程助教": "Teaching Assistant, Information and Communication Security Practices", "FJU Leader Training Camp 領袖人才培訓營": "FJU Leader Training Camp", "理工 × 外語 × 民生 × 織品學院 傳承營": "Inter-college mentorship camp", "社團經歷": "Clubs", "高中校友竹苗地區聯合總會（竹友會）": "Hsinchu–Miaoli High School Alumni Association", "返鄉服務隊": "Hometown service team", "創新創業社 領導力工作坊": "Entrepreneurship Club · Leadership Workshop", "講師：XChange 互聯網大學 CMO & CHRO": "Speakers: CMO & CHRO of XChange", "創新創業社 · 基層文化服務社 · 柔道社": "Entrepreneurship Club · Community Service Club · Judo Club", "高中經歷": "High School", "高中累計滿三大功": "School honors for conduct and service", "品德楷模 · 孝悌楷模 · 自主之星": "Self-directed learner award", "模範生": "Model Student", "班級代表 · 畢聯會代表": "Class representative · Graduation committee representative", "數位閱讀教案：深偽技術與人工智慧": "Digital reading lesson plan: Deepfakes & AI", "「賜課教條數讀星圖」期末成果發表": "Final showcase of a faculty-led digital reading project", "資訊股長 · 資訊培訓班": "Class IT officer · Informatics training program", "其他經歷": "More", "畢業光碟負責人": "Graduation video lead", "探究與實作 · 音樂 · 美術小老師": "Class assistant: inquiry, music, art", "高中熱音社 · 國中攝影社": "Rock music club · Photography club", "傳播與媒體": "Communication & Media", "廣播節目": "Radio", "國立教育廣播電台 節目助理主持人": "Assistant Host, National Education Radio", "科技創新創業 · 人工智慧 · 深偽技術 · 無人機編程": "Tech startups · AI · Deepfakes · Drone programming", "媒體實作": "Media Production", "YouTube 20 週年創作者大會 · 受邀出席": "YouTube's 20th-anniversary creator event · Invited", "每週發布一部短影音 · 獲頒證書": "Posted one Short every week · Certificate", "學生會 畢業季活動拍攝宣傳團隊": "Student Union graduation-season video team", "竹友會 草莓週宣傳影片": "Alumni Association strawberry-week promo video", "聯絡與連結": "Contact & Links", "複製": "Copy", "華碩教育商店": "ASUS Education Store", "輔大生活地圖": "FJU Life Map", "在舊版頁面": "On the old page", "莊喬宇 Ciao-Yu Chuang · FJU AIS × IM": "Ciao-Yu Chuang · FJU AIS × IM", "探討能否在模型輸出前偵測越獄攻擊：讀取模型內部的隱藏狀態來建立偵測器，並驗證公開的模型透視方法是否可靠。我們依事先登記（pre-registered）的規則，查出公開的 Jacobian lens 在偵測器讀取的位置不如 logit lens 貼合模型（top-10 一致率 0.266 對 0.355），並將研究改為以原始隱藏狀態為基礎。上方的 TW–FR 海報、Black Hat Asia 與 CYBERSEC 投稿都來自這個專題。": "Exploring whether jailbreaks can be detected before a model responds: building a detector on the model's internal hidden states, and testing whether public interpretability lenses can be trusted. Under a pre-registered rule, we showed that a public Jacobian lens was less faithful than the logit lens at the detector's read position (top-10 agreement 0.266 vs. 0.355), and refocused the study on raw hidden states. The Taiwan–France poster and the Black Hat Asia and CYBERSEC submissions above all come from this project.", "台南美術館 AI 教育推廣展 參展": "Tainan Art Museum AI exhibition · Exhibitor", "InnovArt AI 營隊 助教": "InnovArt AI Camp · TA", "語言能力": "Languages", "中文（母語）· 英文": "Mandarin (native) · English", "其他相關修課：資料結構 · 演算法 · 資料庫系統 · 安全程式設計技術": "Other coursework: Data Structures · Algorithms · Database Systems · Security Programming Techniques", "最後更新 2026.12.12": "Last updated Dec 12, 2026", "決賽前 10": "Finalist · Top 10", "決賽入圍": "Finalist", "複賽": "Semifinalist", "【和順領航】輔大創新創業競賽": "He-Shun Navigator Innovation & Entrepreneurship Competition, Fu Jen Catholic University", "第一屆 · 作品「桌迷」": "1st edition · project “TablePhile”", "法國巴黎人壽校園黑客松": "BNP Paribas Cardif Campus Hackathon", "新竹縣「青春靚點子」全國學生創業挑戰賽": "Hsinchu County Youth Bright Ideas National Student Startup Challenge", "前 28 強 · 作品「桌迷」": "Top 28 of 61 teams · project “TablePhile”", "創業競賽 決賽 ×2": "Finalist in 2 startup competitions", "與醫資系合辦 · 大稻埕遊艇 · 40 人": "With the Department of Medical Informatics · yacht cruise, Dadaocheng · 40 attendees", "醫資安之夜 總召暨主持人": "Lead organizer & host, Med-InfoSec Night", "2024 學員 · 2025 關主": "2024 participant · 2025 station leader", "CYBERSEC 2027 臺灣資安大會 · 分堂議程": "CYBERSEC 2027 (Taiwan) · Breakout session", "讓小模型自己帶守門員：邊緣 AI 越獄防護的多模型實測與踩坑紀錄": "Small Models That Bring Their Own Guard: Multi-Model Tests and Lessons Learned in Edge-AI Jailbreak Defense", "分堂議程演講投稿（30 分鐘）": "Breakout talk submission (30 min)", "講者": "Proposed speaker", "Black Hat · CYBERSEC": "Black Hat · CYBERSEC", "CYBERSEC 2027 演講投稿": "CYBERSEC 2027 talk submission", "桌迷 TablePhile 行銷與社群": "Marketing & social media, TablePhile", "研討會投稿": "Conference submissions", "台法國際海報 第一作者": "Taiwan–France poster · First author", "我研究 LLM 越獄偵測，帶五人團隊探討能否在模型吐出第一個字之前擋下攻擊。我們從模型內部的隱藏狀態著手，指導老師是毛敬豪老師，成果入選今年台法資安與 AI 工作坊的學生海報。": "I research LLM jailbreak detection and lead a five-person team studying whether an attack can be stopped before the model writes its first token. We work from the model's internal hidden states, advised by Prof. Ching-Hao Mao, and our work was selected as a student poster at the 2026 Taiwan–France Joint Research Workshop on Cybersecurity & AI.", "「打造綠色校園！」全國大專組 · 二手書制度由學弟妹延續": "“Building a Green Campus!” · National, university division · used-book system carried on by younger students", "桌遊租借與訂位平台 · 行銷企劃、Threads 經營、到場參賽 · IMP 2026 論文共同作者（複賽） · 桌遊社與一家店使用中": "Board-game rental & table-booking platform · Marketing, Threads, on-site competitions · IMP 2026 paper co-author, semifinal round (International Conference on Information Management & Practice, Taiwan) · used by a board-game club and a shop", "國際審查中": "Under international review", "我們在研究什麼": "What we are studying", "使用者輸入": "User prompt", "裡面可能藏著越獄攻擊": "May hide a jailbreak attack", "語言模型讀題": "Model reads it", "讀完了，還沒開始回答": "Done reading, not yet answering", "守門員": "Guard", "讀模型內部的隱藏狀態，判斷是不是攻擊": "Reads the model’s hidden states to decide if it’s an attack", "正常問題": "Normal request", "放行回答": "Let it answer", "越獄攻擊": "Jailbreak", "直接攔下": "Block it", "目標是在模型吐出第一個字之前完成判斷。此為研究構想示意，成效仍在驗證中。": "Goal: decide before the model writes its first token. Concept diagram; results are still being validated.", "第四屆 · 140 多隊取前 10 · 作品「導航星」 · 負責越獄防禦器 · 決賽進行中": "4th edition · top 10 of 140+ teams · project “Navigator Star” · built the jailbreak guard · finals in progress"};
