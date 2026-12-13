@@ -433,7 +433,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   --bg: #0c0e11; --surface: #13161a; --line: #262b32; --line2: #323842;
   --ink: #ebe8e2; --muted: #a2a7ae;
   --accent: #8EA4FF; --accent-soft: color-mix(in srgb, var(--accent) 16%, #0c0e11);
-  --ok: #7cc4ff; --ok-soft: color-mix(in srgb, #7cc4ff 16%, #0c0e11);
+  --ok: #ffd166; --ok-soft: color-mix(in srgb, #ffd166 14%, #0c0e11);
   --gold: #ffd166; --gold-soft: color-mix(in srgb, #ffd166 14%, #0c0e11);
 }
 /* the avatar keeps the original lavender, same as the global accent */
@@ -494,9 +494,16 @@ h2 .no { color: var(--accent); }
 .hl-card::before { z-index: 2; }
 .hl-photo { background: var(--line); }
 .flow li.out .stop { border-left-color: #ff8a7a; }
-.flow li.out .pass b { color: var(--ok); }
+.flow li.out .pass { border-left-color: #8b919a; }
+.flow li.out .pass b { color: var(--ink); }
 .flow li.out .stop b { color: #ff8a7a; }
 #journey { --gold: #ffd166; }
+
+/* v9: seen in a real browser */
+.medals { justify-content: center; }
+.badge-flag { width: 100%; }
+.badge-flag small { white-space: normal; text-align: center; line-height: 1.3; }
+#leadership .cols > div { align-self: start; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 7%, var(--surface)), var(--surface) 55%); }
 
 </style>
 </head>
