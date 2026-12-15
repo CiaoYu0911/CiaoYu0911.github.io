@@ -292,8 +292,10 @@ details.courses em { font-style: normal; font-family: var(--mono); font-size: 12
 .pill.wait::before { animation: breathe 2.4s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { opacity: .3; transform: scale(.75); } 50% { opacity: 1; transform: scale(1); } }
 /* Scroll reveal, only when JS has marked the page */
-.js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+/* Content stays readable before it is revealed (full-page captures, print); the motion only lifts and brightens it */
+.js .reveal { opacity: .6; transform: translateY(14px); transition: opacity .6s cubic-bezier(.22, 1, .36, 1), transform .6s cubic-bezier(.22, 1, .36, 1); }
 .js .reveal.in { opacity: 1; transform: none; }
+@media print { .js .reveal { opacity: 1; transform: none; } }
 
 ul.list.ol li { grid-template-columns: 38px 1fr auto; align-items: start; gap: 14px; padding-block: 13px; }
 .oi { position: relative; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); transition: transform .25s ease; }
@@ -420,8 +422,12 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   .pub-stats { grid-template-columns: repeat(2, 1fr); }
   .links { grid-template-columns: 1fr 1fr; }
   nav.top .mark { display: none; }
-  nav.top ul { margin-left: 0; }
+  /* Phone: all five tabs fit on screen, Chinese over English, so 聯絡 is never scrolled out of view */
+  nav.top .wrap { gap: 10px; padding-block: 8px; }
+  nav.top ul { margin-left: 0; flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; overflow: visible; }
+  nav.top a.tab { padding: 4px 2px; font-size: 10px; letter-spacing: 0; line-height: 1.35; text-align: center; white-space: normal; }
 }
+@media (max-width: 360px) { nav.top a.tab { font-size: 9px; } }
 @media (max-width: 420px) { .links { grid-template-columns: 1fr 1fr; } .links a:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 .hero-cta { margin: 26px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
 .cta { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid var(--line2, var(--line)); border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--ink); text-decoration: none; transition: border-color .2s, background-color .2s; }
