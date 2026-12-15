@@ -1273,21 +1273,6 @@ document.getElementById('copy-email').addEventListener('click', function () {
     ul.classList.add('cascade');
     once(ul, function () { ul.classList.add('in'); }, '0px 0px -6% 0px');
   });
-  // 4. Stats count up from 0
-  [].forEach.call(document.querySelectorAll('.pub-stats b'), function (b) {
-    var to = parseInt(b.textContent, 10);
-    if (!(to > 0)) return;
-    b.textContent = '0';
-    once(b, function () {
-      var t0 = null, dur = 900;
-      (function step(t) {
-        if (t0 === null) t0 = t;
-        var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-        b.textContent = Math.round(to * e);
-        if (k < 1) requestAnimationFrame(step);
-      })(performance.now());
-    });
-  });
 })();
 </script>
 
