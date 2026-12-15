@@ -523,9 +523,16 @@ h2 .no { color: var(--accent); }
 .jt { margin: 0 0 12px; font-size: 13.5px; font-weight: 600; letter-spacing: .02em; color: var(--accent); }
 :root[data-lang="en"] .jt { font-family: var(--geo); letter-spacing: .01em; }
 @media (max-width: 760px) { .jt { margin: -2px 0 8px; } }
+/* Skip link: hidden until a keyboard user tabs to it, then jumps past the menu to the content */
+.skip { position: absolute; left: 12px; top: -48px; z-index: 100; padding: 8px 14px; border-radius: 6px; background: var(--surface); color: var(--ink); font-size: 14px; text-decoration: none; border: 1px solid var(--accent); }
+.skip:focus { top: 12px; }
+main:focus { outline: none; }
+/* Phone: keep 保持好奇，持續創造。 together so 造。 never sits alone on the last line */
+@media (max-width: 760px) { .motto .zh { display: inline-block; white-space: nowrap; } }
 </style>
 </head>
 <body>
+<a class="skip" href="#main"><span data-en="Skip to content">跳到內容</span></a>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -646,7 +653,7 @@ h2 .no { color: var(--accent); }
   </div>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
   <section id="highlights">
     <div class="wrap">
       <div class="sec-head"><h2>關於我<span class="en">About</span></h2></div>
