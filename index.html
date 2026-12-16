@@ -167,6 +167,8 @@ header.hero { padding-block: 56px 40px; }
   background: radial-gradient(120% 90% at 85% 15%, #111B2C 0%, #0B1220 55%, #080D17 100%); color: #E9EDF5;
   box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 24px 48px -20px rgba(8,13,23,.55), 0 2px 6px rgba(8,13,23,.25); }
 .bc-back { transform: rotateY(180deg); }
+.bc-sheen { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 38%, rgba(220,232,255,.16) 48%, rgba(255,255,255,.26) 50%, rgba(220,232,255,.16) 52%, transparent 62%) no-repeat; background-size: 260% 100%; }
+.bc-glare { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(200,215,255,.16), transparent 45%); transition: opacity .3s; }
 .bc-arcs { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bc-arcs path { fill: none; stroke: #8FA3C4; stroke-width: 1.2; }
 .bc-star { position: absolute; width: 6cqw; height: 6cqw; translate: -50% -50%; filter: drop-shadow(0 0 1.4cqw rgba(170,195,255,.55)); }
@@ -1180,15 +1182,83 @@ nav.top ul.ind::after { opacity: 1; }
   function sync() { var showEn = document.documentElement.getAttribute('data-lang') === 'en'; zh.hidden = showEn; en.hidden = !showEn; }
   sync();
   document.getElementById('lang-toggle').addEventListener('click', sync);
-  function flip() {
-    angle -= 180;
-    inner.style.transform = 'rotateY(' + angle + 'deg)';
-    // Once the back is facing out, swap the hidden front to the other language
-    if ((angle / 180) % 2 !== 0) {
-      setTimeout(function () { var showEn = zh.hidden === false; zh.hidden = showEn; en.hidden = !showEn; }, 800);
-    }
+  function backOut() { return (angle / 180) % 2 !== 0; }
+  function swapLang() { var showEn = zh.hidden === false; zh.hidden = showEn; en.hidden = !showEn; }
+  if (still) {
+    // Reduced motion: keep the plain CSS flip, no auto-flip
+    card.addEventListener('click', function () {
+      angle -= 180;
+      inner.style.transform = 'rotateY(' + angle + 'deg)';
+      if (backOut()) setTimeout(swapLang, 800);
+    });
+    return;
   }
-  function schedule() { clearTimeout(timer); if (!still) timer = setTimeout(function () { flip(); schedule(); }, (angle / 180) % 2 !== 0 ? 2600 : 4200); }
+  // Flips in place: turns slightly past and settles, a sheen sweeps across,
+  // the star glints on landing, and the card tilts a little toward the mouse.
+  inner.style.transition = 'none';
+  var faces = card.querySelectorAll('.bc-face');
+  var stars = [faces[0].querySelector('.bc-star'), faces[1].querySelector('.bc-star')];
+  var sheens = [], glares = [];
+  faces.forEach(function (f) {
+    var s = document.createElement('div'); s.className = 'bc-sheen'; s.setAttribute('aria-hidden', 'true'); f.appendChild(s); sheens.push(s);
+    var g = document.createElement('div'); g.className = 'bc-glare'; g.setAttribute('aria-hidden', 'true'); f.appendChild(g); glares.push(g);
+  });
+  function seg(t, a, b) { return t <= a ? 0 : t >= b ? 1 : (t - a) / (b - a); }
+  function out(k) { return 1 - Math.pow(1 - k, 3); }
+  function io(k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+  var busy = false, hover = false, inView = true, tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+  function apply(rot) { inner.style.transform = 'rotateX(' + cx.toFixed(2) + 'deg) rotateY(' + (rot + cy).toFixed(2) + 'deg)'; }
+  function flip() {
+    if (busy) return;
+    busy = true;
+    var a0 = angle, t0 = performance.now();
+    angle -= 180;
+    var landing = backOut() ? 1 : 0, star = stars[landing];
+    glares.forEach(function (g) { g.style.opacity = 0; });
+    function frame(now) {
+      var t = (now - t0) / 1000;
+      var r = io(seg(t, .1, .9)) * 1.035 - .035 * out(seg(t, .9, 1.15));
+      apply(a0 - 180 * r);
+      var sw = seg(t, .1, .9), so = Math.sin(Math.PI * sw) * .95;
+      sheens.forEach(function (s, i) { s.style.opacity = so.toFixed(3); s.style.backgroundPosition = (i ? 130 * sw - 15 : 115 - 130 * sw).toFixed(1) + '% 0'; });
+      var g = Math.sin(Math.PI * seg(t, 1.0, 1.55));
+      star.style.scale = (1 + .45 * g).toFixed(3);
+      star.style.filter = 'drop-shadow(0 0 ' + (1.4 + 3 * g).toFixed(2) + 'cqw rgba(170,195,255,' + (.55 + .4 * g).toFixed(2) + '))';
+      if (t < 1.6) { requestAnimationFrame(frame); return; }
+      busy = false; star.style.scale = ''; star.style.filter = '';
+      if (landing) swapLang();
+      apply(angle);
+    }
+    requestAnimationFrame(frame);
+  }
+  function tick() {
+    cx += (tx - cx) * .12; cy += (ty - cy) * .12;
+    if (!busy) apply(angle);
+    if (hover || Math.abs(cx) > .02 || Math.abs(cy) > .02) raf = requestAnimationFrame(tick);
+    else { raf = 0; cx = cy = 0; if (!busy) apply(angle); }
+  }
+  card.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var b = card.getBoundingClientRect();
+    var nx = (e.clientX - b.left) / b.width * 2 - 1, ny = (e.clientY - b.top) / b.height * 2 - 1;
+    ty = nx * 8; tx = -ny * 6; hover = true;
+    var back = backOut(), gl = glares[back ? 1 : 0];
+    // The back face is mirrored, so its glare runs the other way
+    gl.style.setProperty('--gx', ((back ? 1 - (nx + 1) / 2 : (nx + 1) / 2) * 100).toFixed(1) + '%');
+    gl.style.setProperty('--gy', ((ny + 1) / 2 * 100).toFixed(1) + '%');
+    if (!busy) gl.style.opacity = 1;
+    if (!raf) raf = requestAnimationFrame(tick);
+  });
+  card.addEventListener('pointerleave', function () {
+    tx = ty = 0; hover = false;
+    glares.forEach(function (g) { g.style.opacity = 0; });
+    if (!raf) raf = requestAnimationFrame(tick);
+  });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { inView = es[0].intersectionRatio >= .5; }, { threshold: [0, .5, 1] }).observe(card);
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(function () { if (!hover && inView) flip(); schedule(); }, backOut() ? 2600 : 4200);
+  }
   card.addEventListener('click', function () { flip(); schedule(); });
   schedule();
 })();
