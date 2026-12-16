@@ -1194,10 +1194,9 @@ nav.top ul.ind::after { opacity: 1; }
     return;
   }
   // Flips in place: turns slightly past and settles, a sheen sweeps across,
-  // the star glints on landing, and the card tilts a little toward the mouse.
+  // and the card tilts a little toward the mouse.
   inner.style.transition = 'none';
   var faces = card.querySelectorAll('.bc-face');
-  var stars = [faces[0].querySelector('.bc-star'), faces[1].querySelector('.bc-star')];
   var sheens = [], glares = [];
   faces.forEach(function (f) {
     var s = document.createElement('div'); s.className = 'bc-sheen'; s.setAttribute('aria-hidden', 'true'); f.appendChild(s); sheens.push(s);
@@ -1213,7 +1212,7 @@ nav.top ul.ind::after { opacity: 1; }
     busy = true;
     var a0 = angle, t0 = performance.now();
     angle -= 180;
-    var landing = backOut() ? 1 : 0, star = stars[landing];
+    var landing = backOut() ? 1 : 0;
     glares.forEach(function (g) { g.style.opacity = 0; });
     function frame(now) {
       var t = (now - t0) / 1000;
@@ -1221,11 +1220,8 @@ nav.top ul.ind::after { opacity: 1; }
       apply(a0 - 180 * r);
       var sw = seg(t, .1, .9), so = Math.sin(Math.PI * sw) * .95;
       sheens.forEach(function (s, i) { s.style.opacity = so.toFixed(3); s.style.backgroundPosition = (i ? 130 * sw - 15 : 115 - 130 * sw).toFixed(1) + '% 0'; });
-      var g = Math.sin(Math.PI * seg(t, 1.0, 1.55));
-      star.style.scale = (1 + .45 * g).toFixed(3);
-      star.style.filter = 'drop-shadow(0 0 ' + (1.4 + 3 * g).toFixed(2) + 'cqw rgba(170,195,255,' + (.55 + .4 * g).toFixed(2) + '))';
-      if (t < 1.6) { requestAnimationFrame(frame); return; }
-      busy = false; star.style.scale = ''; star.style.filter = '';
+      if (t < 1.2) { requestAnimationFrame(frame); return; }
+      busy = false;
       if (landing) swapLang();
       apply(angle);
     }
