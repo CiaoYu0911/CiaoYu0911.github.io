@@ -556,11 +556,11 @@ main:focus { outline: none; }
 nav.top ul { position: relative; }
 nav.top ul::after { content: ""; position: absolute; left: 0; bottom: 1px; height: 2px; width: var(--iw, 0); transform: translateX(var(--ix, 0)); border-radius: 2px; background: var(--accent); opacity: 0; pointer-events: none; transition: transform .35s cubic-bezier(.22, 1, .36, 1), width .35s cubic-bezier(.22, 1, .36, 1), opacity .2s; }
 nav.top ul.ind::after { opacity: 1; }
-/* Research flow: the line draws, then each step appears in turn */
-.flow.fx ol::before { transform: scaleX(0); transform-origin: left; transition: transform 1s cubic-bezier(.22, 1, .36, 1); }
-.flow.fx li { opacity: 0; transform: translateY(8px); transition: opacity .65s cubic-bezier(.22, 1, .36, 1), transform .65s cubic-bezier(.22, 1, .36, 1); transition-delay: calc(150ms + var(--i, 0) * 300ms); }
-.flow.fx.play ol::before { transform: none; }
-.flow.fx.play li { opacity: 1; transform: none; }
+/* Research flow (2026-12-16): the line draws step by step with a moving light, the guard is circled,
+   both outcomes light up together. The line and dots are drawn in an SVG layer added by the script. */
+.flow.anim { position: relative; }
+.flow.anim ol::before, .flow.anim li::after { opacity: 0; }
+.flow svg.flow-fx { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 /* Journey: an accent line follows the scroll and each year's dot lights up */
 .journey::after { content: ""; position: absolute; left: 0; right: 0; top: 47px; height: 1px; background: var(--accent); transform: scaleX(var(--jp, 0)); transform-origin: left; pointer-events: none; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
 .jd { transition: background .45s ease, box-shadow .45s ease; }
@@ -569,8 +569,6 @@ nav.top ul.ind::after { opacity: 1; }
 .js .cascade > li { opacity: 0; transform: translateY(10px); transition: opacity .65s cubic-bezier(.22, 1, .36, 1), transform .65s cubic-bezier(.22, 1, .36, 1); transition-delay: calc(var(--i, 0) * 70ms); }
 .js .cascade.in > li { opacity: 1; transform: none; }
 @media (max-width: 760px) {
-  .flow.fx ol::before { transform: scaleY(0); transform-origin: top; }
-  .flow.fx.play ol::before { transform: none; }
   .journey::after { left: 5px; right: auto; top: 6px; bottom: 6px; width: 1px; height: auto; transform: scaleY(var(--jp, 0)); transform-origin: top; }
 }
 </style>
@@ -1267,13 +1265,117 @@ document.getElementById('copy-email').addEventListener('click', function () {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.disconnect(); fn(); } }); }, { rootMargin: margin || '0px 0px -12% 0px' });
     io.observe(el);
   }
-  // 1. Research flow steps appear one by one
+  // 1. Research flow: the line draws dot by dot with a moving light, the guard gets circled and boxed,
+  //    its key words get a highlighter stroke, then both outcomes light up at the same time (about 5 s, once)
   var flow = document.querySelector('.flow');
-  if (flow) {
-    [].forEach.call(flow.querySelectorAll('ol > li'), function (li, i) { li.style.setProperty('--i', i); });
-    flow.classList.add('fx');
-    once(flow, function () { flow.classList.add('play'); });
-  }
+  if (flow && flow.querySelector('ol') && window.SVGElement) (function () {
+    var ol = flow.querySelector('ol'), lis = [].slice.call(ol.children);
+    if (lis.length < 4) return;
+    var pass = flow.querySelector('.pass'), stop = flow.querySelector('.stop'), foot = flow.querySelector('p');
+    var NS = 'http://www.w3.org/2000/svg', cs = getComputedStyle(flow);
+    var col = function (v, d) { return (cs.getPropertyValue(v) || '').trim() || d; };
+    var C = { line: col('--line2', '#323842'), muted: col('--muted', '#a2a7ae'), bg: col('--bg', '#0c0e11'), accent: col('--accent', '#8EA4FF'), ok: col('--ok', '#6fd3a8'), stop: '#ff8a7a', ink: col('--ink', '#ebe8e2') };
+    var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+    var seg = function (t, a, b) { return clamp((t - a) / (b - a)); };
+    var out = function (k) { return 1 - Math.pow(1 - k, 3); };
+    var io = function (k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+    var back = function (k) { return 1 + 2.70158 * Math.pow(k - 1, 3) + 1.70158 * Math.pow(k - 1, 2); };
+    var lerp = function (a, b, k) { return a + (b - a) * k; };
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'flow-fx'); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = '<defs><filter id="flow-glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+    var mk = function (tag, at, parent) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (parent || svg).appendChild(e); return e; };
+    var marks = mk('g', {});
+    var rail = mk('polyline', { fill: 'none', stroke: C.line, 'stroke-width': 1, 'stroke-linecap': 'round' });
+    var zone = mk('rect', { fill: 'none', stroke: C.accent, 'stroke-width': 1, rx: 8, 'stroke-opacity': .55 });
+    var pulse = mk('circle', { fill: 'none', stroke: C.ink, 'stroke-width': 1 });
+    var ring = mk('circle', { fill: 'none', stroke: C.accent, 'stroke-width': 1.2 });
+    var dots = [0, 1, 2].map(function (i) { return mk('circle', { 'stroke-width': 1.5, fill: i === 2 ? C.accent : C.bg, stroke: i === 2 ? C.accent : C.muted }); });
+    var d4 = mk('g', {}), d4a = mk('path', { fill: C.ok }, d4), d4b = mk('path', { fill: C.stop }, d4), d4o = mk('circle', { r: 4.25, fill: 'none', stroke: C.bg, 'stroke-width': 1.5 }, d4);
+    var head = mk('circle', { r: 2.6, fill: C.accent, filter: 'url(#flow-glow)' });
+    flow.appendChild(svg);
+    flow.classList.add('anim');
+
+    // Key words to highlight, in whichever language the page shows now
+    var KW = [[lis[2], ['隱藏狀態', 'hidden states']], [foot, ['第一個字之前', 'before the model writes its first token']]];
+    var G = null, hl = [];
+    function box(el) { return { x: ol.offsetLeft + el.offsetLeft, y: ol.offsetTop + el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; }
+    function layout() {
+      // offsets ignore transforms, so positions stay right while the steps are still rising in
+      var D = lis.map(function (li) { var r = box(li), a = getComputedStyle(li, '::after'); return { x: r.x + parseFloat(a.left) + 5, y: r.y + parseFloat(a.top) + 5 }; });
+      var o = { x: ol.offsetLeft, y: ol.offsetTop, w: ol.offsetWidth, h: ol.offsetHeight }, vert = Math.abs(D[3].x - D[0].x) < 2;
+      var g = box(lis[2]); g = { x: g.x - 8, y: g.y - 8, w: g.w + 16, h: g.h + 16 };
+      G = { D: D, end: vert ? { x: D[0].x, y: o.y + o.h - 6 } : { x: o.x + o.w - 5, y: D[0].y } };
+      zone.setAttribute('x', g.x); zone.setAttribute('y', g.y); zone.setAttribute('width', g.w); zone.setAttribute('height', g.h);
+      G.per = 2 * (g.w + g.h); zone.style.strokeDasharray = G.per;
+      var p = D[3], r = 4.25;
+      d4a.setAttribute('d', 'M' + p.x + ' ' + (p.y - r) + 'A' + r + ' ' + r + ' 0 0 0 ' + p.x + ' ' + (p.y + r) + 'Z');
+      d4b.setAttribute('d', 'M' + p.x + ' ' + (p.y - r) + 'A' + r + ' ' + r + ' 0 0 1 ' + p.x + ' ' + (p.y + r) + 'Z');
+      d4o.setAttribute('cx', p.x); d4o.setAttribute('cy', p.y);
+      ring.setAttribute('cx', D[2].x); ring.setAttribute('cy', D[2].y);
+      pulse.setAttribute('cx', p.x); pulse.setAttribute('cy', p.y);
+      dots.forEach(function (c, i) { c.setAttribute('cx', D[i].x); c.setAttribute('cy', D[i].y); });
+      // highlighter strokes sit under the lower part of each key word, line by line
+      while (marks.firstChild) marks.removeChild(marks.firstChild);
+      var fr = flow.getBoundingClientRect(), fx = fr.left + flow.clientLeft, fy = fr.top + flow.clientTop; hl = [];
+      KW.forEach(function (kw) {
+        var w = document.createTreeWalker(kw[0], NodeFilter.SHOW_TEXT), n, rects = [];
+        while ((n = w.nextNode()) && !rects.length) kw[1].forEach(function (word) {
+          var i = n.nodeValue.indexOf(word); if (i < 0 || rects.length) return;
+          var rg = document.createRange(); rg.setStart(n, i); rg.setEnd(n, i + word.length);
+          rects = [].slice.call(rg.getClientRects());
+        });
+        // the word's element may be mid-rise; measure against its resting place
+        var dy = kw[0].getBoundingClientRect().top - (fy + (kw[0] === foot ? foot.offsetTop : box(kw[0]).y));
+        hl.push(rects.map(function (q) { return mk('rect', { x: q.left - fx - 1, y: q.top - fy - dy + q.height * .52, width: q.width + 2, height: q.height * .4, rx: 1.5, fill: C.accent, 'fill-opacity': .26 }, marks); }));
+      });
+    }
+    function setStep(el, k, dy) { el.style.opacity = k; el.style.transform = dy > .01 ? 'translateY(' + dy + 'px)' : ''; }
+    function glow(el, c, g) {
+      el.style.boxShadow = g > .01 ? '0 0 ' + (18 * g).toFixed(1) + 'px color-mix(in srgb, ' + c + ' ' + Math.round(45 * g) + '%, transparent)' : '';
+      el.style.background = g > .01 ? 'color-mix(in srgb, ' + c + ' ' + Math.round(16 * g) + '%, transparent)' : '';
+    }
+    function sweep(rects, k) { rects.forEach(function (r) { r.style.transformBox = 'fill-box'; r.style.transformOrigin = 'left'; r.style.transform = 'scaleX(' + k + ')'; r.style.opacity = k > 0 ? 1 : 0; }); }
+    var END = 5.2, L = [0, .9, 1.6, 3.3], S = [[.3, .9], [1, 1.6], [2.8, 3.3], [3.3, 3.6]];
+    function render(t) {
+      var D = G.D, ends = [D[0], D[1], D[2], D[3], G.end], pts = [ends[0]], hp = null;
+      for (var i = 0; i < S.length; i++) {
+        var k = io(seg(t, S[i][0], S[i][1])); if (k <= 0) break;
+        var p = { x: lerp(ends[i].x, ends[i + 1].x, k), y: lerp(ends[i].y, ends[i + 1].y, k) }; pts.push(p);
+        if (k < 1) { hp = p; break; }
+      }
+      rail.setAttribute('points', pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' '));
+      if (hp && t < 3.55) { head.setAttribute('cx', hp.x); head.setAttribute('cy', hp.y); head.style.opacity = 1; } else head.style.opacity = 0;
+      dots.forEach(function (c, i) { var k = seg(t, L[i], L[i] + .35); c.setAttribute('r', Math.max(0, 4.25 * (k > 0 ? back(k) : 0))); c.style.opacity = k > 0 ? 1 : 0; });
+      var k4 = seg(t, L[3], L[3] + .35), s4 = Math.max(.001, k4 > 0 ? back(k4) : 0);
+      d4.style.opacity = k4 > 0 ? 1 : 0;
+      d4.setAttribute('transform', 'translate(' + D[3].x + ' ' + D[3].y + ') scale(' + s4 + ') translate(' + (-D[3].x) + ' ' + (-D[3].y) + ')');
+      lis.forEach(function (li, i) { var k = out(seg(t, L[i] - .05, L[i] + .5)); setStep(li, k, 8 * (1 - k)); });
+      var rk = seg(t, 1.65, 2.15), rc = 2 * Math.PI * 10;
+      ring.setAttribute('r', Math.max(.001, 10 * (rk > 0 ? back(rk) : 0)));
+      ring.style.strokeDasharray = rc; ring.style.strokeDashoffset = rc * (1 - io(rk));
+      ring.style.opacity = rk > 0 ? lerp(1, .55, seg(t, 4, 4.6)) : 0;
+      var zk = io(seg(t, 1.8, 2.6));
+      zone.style.strokeDashoffset = G.per * (1 - zk); zone.style.opacity = zk > 0 ? 1 - seg(t, 4, 4.6) : 0;
+      sweep(hl[0] || [], out(seg(t, 2.2, 2.6))); sweep(hl[1] || [], out(seg(t, 4.6, 5)));
+      var g = Math.sin(Math.PI * seg(t, 3.35, 4.3)); glow(pass, C.ok, g); glow(stop, C.stop, g);
+      var pk = seg(t, 3.3, 4.3); pulse.setAttribute('r', lerp(5, 24, out(pk))); pulse.style.opacity = pk > 0 && pk < 1 ? (1 - pk) * .7 : 0;
+      var fk = out(seg(t, 4.3, 4.8)); setStep(foot, fk, 6 * (1 - fk));
+    }
+    var t0 = null, done = false, started = false;
+    function frame(now) {
+      if (t0 === null) t0 = now;
+      var t = Math.min(END, (now - t0) / 1000);
+      layout(); render(t);
+      if (t < END) requestAnimationFrame(frame); else done = true;
+    }
+    layout(); render(0);
+    var settle = function () { if (done) { layout(); render(END); } };
+    if (window.ResizeObserver) new ResizeObserver(settle).observe(flow);
+    new MutationObserver(settle).observe(document.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!started || done) { layout(); render(done ? END : 0); } });
+    once(flow, function () { started = true; requestAnimationFrame(frame); });
+  })();
   // 2. Journey line draws with the scroll, dots light up as it passes them
   var jr = document.querySelector('.journey');
   if (jr) {
