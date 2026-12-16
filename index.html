@@ -82,6 +82,14 @@
 .c-sheen, .c-glare { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
 .c-sheen { background: linear-gradient(105deg, transparent 38%, rgba(220,232,255,.16) 48%, rgba(255,255,255,.30) 50%, rgba(220,232,255,.16) 52%, transparent 62%) no-repeat; background-size: 260% 100%; }
 .c-glare { background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(210,222,255,.20), transparent 46%); transition: opacity .3s; }
+/* Medals (2026-12-17): after a list rises in, a diagonal metal shine sweeps each row's medals once;
+   with a mouse, entering a row shines it again. No sparkle. */
+.medal, .badge-flag { position: relative; }
+.m-shine { position: absolute; left: calc(50% - 14.4px); top: 15.9px; width: 28.8px; height: 28.8px; border-radius: 50%; overflow: hidden; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: linear-gradient(115deg, transparent 36%, rgba(255,255,255,.35) 46%, rgba(255,255,255,.85) 50%, rgba(255,255,255,.35) 54%, transparent 64%) no-repeat; background-size: 300% 100%; background-position: 100% 0; }
+.m-shine.go { animation: mshine .85s cubic-bezier(.45, .05, .35, 1) forwards; }
+@keyframes mshine { 0% { opacity: 1; background-position: 100% 0; } 100% { opacity: 1; background-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce) { .m-shine { display: none; } }
 a.plain { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 a.plain:hover { color: var(--accent); text-decoration-color: currentColor; }
 .h3-gap { margin-top: 28px; }
@@ -1514,6 +1522,43 @@ document.getElementById('copy-email').addEventListener('click', function () {
       var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { sweep(); io.disconnect(); } }); }, { threshold: .6 });
       io.observe(fig);
     }
+  });
+})();
+(function () {
+  // Medals: after each list rises in, every row's medals catch a metal shine in turn (once);
+  // with a mouse, entering a row shines it again.
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var hover = matchMedia('(hover: hover)').matches;
+  function sweepRow(li) {
+    [].forEach.call(li.querySelectorAll('.m-shine'), function (s, j) {
+      setTimeout(function () { s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); }, j * 120);
+    });
+  }
+  [].forEach.call(document.querySelectorAll('ul.wins'), function (ul) {
+    var rows = [].slice.call(ul.children), ready = false;
+    rows.forEach(function (li) {
+      [].forEach.call(li.querySelectorAll('.medal, .badge-flag'), function (m) {
+        var s = document.createElement('span'); s.className = 'm-shine'; s.setAttribute('aria-hidden', 'true');
+        s.addEventListener('animationend', function () { s.classList.remove('go'); });
+        m.appendChild(s);
+      });
+      if (hover) {
+        var last = 0;
+        li.addEventListener('pointerenter', function (e) {
+          if (e.pointerType !== 'mouse' || !ready || Date.now() - last < 1200) return;
+          last = Date.now(); sweepRow(li);
+        });
+      }
+    });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        rows.forEach(function (li, i) { setTimeout(function () { sweepRow(li); }, Math.min(i, 10) * 70 + 450); });
+        setTimeout(function () { ready = true; }, Math.min(rows.length, 10) * 70 + 1400);
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    io.observe(ul);
   });
 })();
 </script>
