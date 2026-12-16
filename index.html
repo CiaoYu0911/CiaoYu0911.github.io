@@ -394,8 +394,8 @@ nav.top a.tab.on { color: var(--accent); background: var(--accent-soft); }
 header.hero { position: relative; isolation: isolate; overflow: hidden; }
 header.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='48'%3E%3Cg fill='none' stroke='%238EA4FF' stroke-opacity='.42' stroke-width='.6' stroke-linejoin='round'%3E%3Cpath d='M11 4l7 2.6v5.2c0 4.3-2.9 8-7 9.4c-4.1-1.4-7-5.1-7-9.4v-5.2z'/%3E%3Cpath d='M33 28l7 2.6v5.2c0 4.3-2.9 8-7 9.4c-4.1-1.4-7-5.1-7-9.4v-5.2z'/%3E%3C/g%3E%3C/svg%3E"); background-size: 100px 109px; -webkit-mask-image: radial-gradient(ellipse 70% 80% at 75% 40%, #000, transparent 75%); mask-image: radial-gradient(ellipse 70% 80% at 75% 40%, #000, transparent 75%); opacity: .6; }
 .avatar { isolation: isolate; }
-.avatar::before { content: ""; position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: -1; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 30%, transparent), transparent 62%); animation: glow 5s ease-in-out infinite; }
-@keyframes glow { 50% { opacity: .55; transform: translate(-50%, -50%) scale(.92); } }
+.avatar::before { content: ""; position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: -1; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 42%, transparent), transparent 62%); animation: glow 5s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } 50% { opacity: .3; transform: translate(-50%, -50%) scale(.85); } }
 .motto::after { content: ""; display: inline-block; width: 2px; height: 1.05em; margin-left: 6px; vertical-align: -0.15em; background: var(--accent); animation: caret 1s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
 @media (min-width: 761px) { .motto { width: fit-content; animation: type 2.4s steps(36) .5s both; } }
