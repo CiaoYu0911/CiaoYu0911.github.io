@@ -586,6 +586,51 @@ nav.top ul.ind::after { opacity: 1; }
 @media (max-width: 760px) {
   .journey::after { left: 5px; right: auto; top: 6px; bottom: 6px; width: 1px; height: auto; transform: scaleY(var(--jp, 0)); transform-origin: top; }
 }
+/* Research explainer (2026-12-23): a button in the flow card opens a 22 s canvas film. One point of light is the
+   prompt; it passes the layers, the guard reads the hidden states, then it answers or is stopped. */
+.flow { position: relative; }
+.flow figcaption { min-height: 32px; display: flex; align-items: center; padding-right: 150px; }
+.x-open { position: absolute; top: 13px; right: 14px; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; font: 500 14px/1 var(--body); color: var(--accent); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 8px; cursor: pointer; z-index: 1; }
+.x-open:hover { border-color: var(--accent); }
+.x-open svg, .x-ctl svg { width: 14px; height: 14px; fill: currentColor; flex: none; }
+.x-stage { display: none; }
+.flow.open ol, .flow.open svg.flow-fx, .flow.open .x-open { display: none; }
+.flow.open .x-stage { display: block; }
+.x-view { position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); cursor: pointer; }
+.x-view canvas { display: block; width: 100%; }
+.x-cap { min-height: 3.2em; margin: 0 !important; padding: 14px 4px 4px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 17px !important; line-height: 1.5; color: var(--ink) !important; text-wrap: balance; }
+.x-cap b { font-weight: 700; color: var(--accent); }
+.x-cap[data-tone=ok] b { color: var(--ok); }
+.x-cap[data-tone=stop] b { color: #ff8a7a; }
+.x-cap span { transition: opacity .22s ease-out, transform .22s ease-out; }
+.x-cap.swap span { opacity: 0; transform: translateY(6px); transition: none; }
+.x-ctl { display: flex; align-items: center; gap: 8px; }
+.x-ctl button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 12px; font: 500 14px/1 var(--body); color: var(--ink); background: none; border: 1px solid var(--line2); border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.x-ctl button:hover { border-color: var(--accent); color: var(--accent); }
+.x-ctl input { flex: 1; min-width: 0; height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.x-ctl input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) var(--p, 0%), var(--line2) var(--p, 0%)); }
+.x-ctl input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5.5px; border-radius: 50%; background: var(--ink); }
+.x-ctl input::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) var(--p, 0%), var(--line2) var(--p, 0%)); }
+.x-ctl input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--ink); }
+@media (max-width: 760px) {
+  .flow figcaption { padding-right: 140px; }
+  .x-cap { font-size: 16px !important; }
+  .x-ctl { flex-wrap: wrap; }
+  .x-ctl input { order: -1; flex: 1 0 100%; height: 34px; }
+  .x-ctl .x-close { margin-left: auto; }
+}
+/* Journey light (2026-12-23): a point of light rides the head of the line; the year it reaches turns gold */
+.jl { display: none; }
+.journey.light::after { transition: none; }
+.journey.light .jl { display: block; position: absolute; left: 0; top: 47.5px; width: 0; height: 0; z-index: 2; pointer-events: none; will-change: transform; }
+.jl::before { content: ""; position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 62%, transparent), color-mix(in srgb, var(--accent) 16%, transparent) 42%, transparent 70%); }
+.jl::after { content: ""; position: absolute; left: -4.5px; top: -4.5px; width: 9px; height: 9px; border-radius: 50%; background: #fffaf0; }
+.journey.light .jy { transition: color .45s ease; }
+.journey.light > li:last-child:not(.now) .jy { color: var(--ink); }
+.journey.light > li:last-child:not(.lit) .jd { background: var(--bg); }
+.journey.light > li.now .jy { color: var(--accent); }
+.journey.light > li.now .jd { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 24%, transparent); }
+@media (max-width: 760px) { .journey.light .jl { left: 5.5px; top: 0; } }
 </style>
 </head>
 <body>
@@ -1350,7 +1395,7 @@ document.getElementById('copy-email').addEventListener('click', function () {
   if (flow && flow.querySelector('ol') && window.SVGElement) (function () {
     var ol = flow.querySelector('ol'), lis = [].slice.call(ol.children);
     if (lis.length < 4) return;
-    var pass = flow.querySelector('.pass'), stop = flow.querySelector('.stop'), foot = flow.querySelector('p');
+    var pass = flow.querySelector('.pass'), stop = flow.querySelector('.stop'), foot = flow.querySelector(':scope > p');
     var NS = 'http://www.w3.org/2000/svg', cs = getComputedStyle(flow);
     var col = function (v, d) { return (cs.getPropertyValue(v) || '').trim() || d; };
     var C = { line: col('--line2', '#323842'), muted: col('--muted', '#a2a7ae'), bg: col('--bg', '#0c0e11'), accent: col('--accent', '#8EA4FF'), ok: col('--ok', '#6fd3a8'), stop: '#ff8a7a', ink: col('--ink', '#ebe8e2') };
@@ -1380,6 +1425,7 @@ document.getElementById('copy-email').addEventListener('click', function () {
     var G = null, hl = [];
     function box(el) { return { x: ol.offsetLeft + el.offsetLeft, y: ol.offsetTop + el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; }
     function layout() {
+      if (!ol.offsetWidth) return; // hidden while the explainer is open
       // offsets ignore transforms, so positions stay right while the steps are still rising in
       var D = lis.map(function (li) { var r = box(li), a = getComputedStyle(li, '::after'); return { x: r.x + parseFloat(a.left) + 5, y: r.y + parseFloat(a.top) + 5 }; });
       var o = { x: ol.offsetLeft, y: ol.offsetTop, w: ol.offsetWidth, h: ol.offsetHeight }, vert = Math.abs(D[3].x - D[0].x) < 2;
@@ -1455,23 +1501,40 @@ document.getElementById('copy-email').addEventListener('click', function () {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!started || done) { layout(); render(done ? END : 0); } });
     once(flow, function () { started = true; requestAnimationFrame(frame); });
   })();
-  // 2. Journey line draws with the scroll, dots light up as it passes them
+  // 2. Journey line draws with the scroll; a point of light rides its head and lights each year it reaches
   var jr = document.querySelector('.journey');
   if (jr) {
-    var items = [].slice.call(jr.children), narrow = matchMedia('(max-width: 760px)'), tick = false;
-    var draw = function () {
-      tick = false;
-      var r = jr.getBoundingClientRect(), p = (innerHeight * 0.8 - r.top) / r.height;
-      p = Math.max(0, Math.min(1, p));
-      jr.style.setProperty('--jp', p.toFixed(3));
-      items.forEach(function (li) {
-        var at = narrow.matches ? (li.offsetTop + 15) / jr.offsetHeight : li.offsetLeft / jr.offsetWidth;
-        li.classList.toggle('lit', p >= at);
+    var items = [].slice.call(jr.children), narrow = matchMedia('(max-width: 760px)');
+    var jl = document.createElement('i'), q = 0, goal = 0, raf = 0, last = 0;
+    jl.className = 'jl'; jl.setAttribute('aria-hidden', 'true');
+    jr.insertBefore(jl, jr.firstChild); jr.classList.add('light');
+    var place = function () {
+      var h = jr.offsetHeight, w = jr.offsetWidth, now = -1;
+      jr.style.setProperty('--jp', q.toFixed(4));
+      jl.style.transform = narrow.matches ? 'translateY(' + (6 + q * (h - 12)).toFixed(1) + 'px)' : 'translateX(' + (q * w).toFixed(1) + 'px)';
+      items.forEach(function (li, i) {
+        var on = q >= (narrow.matches ? (li.offsetTop + 9) / (h - 12) : (li.offsetLeft + 6) / w) - .004;
+        li.classList.toggle('lit', on); if (on) now = i;
       });
+      items.forEach(function (li, i) { li.classList.toggle('now', i === now); });
     };
-    addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(draw); } }, { passive: true });
-    addEventListener('resize', draw);
-    draw();
+    // Glide after the scroll position instead of jumping to it
+    var glide = function (t) {
+      var dt = Math.min(.05, (t - last) / 1000), top = 1.1 * dt, d = (goal - q) * (1 - Math.exp(-dt * 7));
+      raf = 0; last = t;
+      q += Math.max(-top, Math.min(top, d));
+      if (Math.abs(goal - q) < .0008) q = goal;
+      place();
+      if (q !== goal) raf = requestAnimationFrame(glide);
+    };
+    var follow = function () {
+      var r = jr.getBoundingClientRect();
+      goal = Math.max(0, Math.min(1, (innerHeight * 0.8 - r.top) / r.height));
+      if (!raf && goal !== q) { last = performance.now(); raf = requestAnimationFrame(glide); }
+    };
+    addEventListener('scroll', follow, { passive: true });
+    addEventListener('resize', function () { follow(); place(); });
+    place(); follow();
   }
   // 3. List items cascade in
   [].forEach.call(document.querySelectorAll('ul.wins, ul.list'), function (ul) {
@@ -1560,6 +1623,316 @@ document.getElementById('copy-email').addEventListener('click', function () {
     }, { rootMargin: '0px 0px -6% 0px' });
     io.observe(ul);
   });
+})();
+</script>
+
+<script>
+// Research explainer: opens inside the flow card when its button is pressed; nothing runs before that.
+/* Explainer scene: one point of light carries the whole film.
+   Pure function of time: draw(ctx, W, H, t, lang) in CSS pixels, so it can be paused, scrubbed and tested frame by frame. */
+var Explainer = (function () {
+  var END = 22;
+  var C = { bg: '#0c0e11', line: '#262b32', line2: '#323842', ink: '#ebe8e2', muted: '#a2a7ae', acc: '142,164,255', ok: '111,211,168', stop: '255,138,122' };
+  // One caption, one action. {braces} mark the key word.
+  var CAPS = [
+    [0,    '這個光點，是使用者打的{一句話}。',          'This point of light is one {prompt} from a user.'],
+    [2.2,  '它走進{語言模型}。',                        'It enters the {language model}.'],
+    [4,    '每過一層，模型內部的{隱藏狀態}就跟著變。',  'At every layer, the model’s {hidden states} change.'],
+    [7,    '題目讀完了，但{還沒開始回答}。',            'Done reading, but {not yet answering}.'],
+    [9.2,  '{守門員}在這時候讀隱藏狀態。',              'This is when the {guard} reads the hidden states.'],
+    [11.6, '正常問題，{放行回答}。',                    'A normal request: {let it answer}.'],
+    [14,   '換一句，裡面{藏著越獄攻擊}。',              'Another prompt, this time {hiding a jailbreak}.'],
+    [17,   '守門員判斷是攻擊，{直接攔下}。',            'The guard decides it’s an attack and {blocks it}.'],
+    [19.2, '目標：在吐出{第一個字之前}完成判斷。',      'The goal: decide {before the first token}.']
+  ];
+  var T = {
+    zh: { model: '語言模型', state: '隱藏狀態', guard: '守門員', pass: '正常問題 · 放行', stop: '越獄攻擊 · 攔下', first: '第一個字' },
+    en: { model: 'Language model', state: 'Hidden states', guard: 'Guard', pass: 'Normal · let it answer', stop: 'Jailbreak · blocked', first: 'First token' }
+  };
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function seg(t, a, b) { return clamp((t - a) / (b - a)); }
+  function out(k) { return 1 - Math.pow(1 - k, 3); }
+  function io(k) { return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+  function soft(k) { return k * k * (3 - 2 * k); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function rnd(s) { var x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function rgba(c, a) { return 'rgba(' + c + ',' + clamp(a).toFixed(3) + ')'; }
+  // Keyframes [[t, v, v2...], ...] with an eased step between neighbours
+  function keys(k, t, e) {
+    if (t <= k[0][0]) return k[0].slice(1);
+    for (var i = 1; i < k.length; i++) if (t < k[i][0]) {
+      var u = (e || soft)((t - k[i - 1][0]) / (k[i][0] - k[i - 1][0]));
+      return k[i].slice(1).map(function (v, j) { return lerp(k[i - 1][j + 1], v, u); });
+    }
+    return k[k.length - 1].slice(1);
+  }
+
+  // World: input box at x≈0, model layers, guard at 900, two short lanes to the answers
+  var GX = 900, UP = -66, DN = 66, BOX = { x: 1040, w: 190, h: 62 }, BAR = 986;
+  var layers = [], links = [];
+  for (var i = 0; i < 8; i++) {
+    var rows = 3 + i, cols = i < 2 ? 1 : i < 5 ? 2 : 3, L = { x: 214 + i * 80, h: 74 + i * 19, w: 9 + cols * 6, n: [] };
+    for (var c = 0; c < cols; c++) for (var r = 0; r < rows; r++) {
+      var u = cols === 1 ? 0 : (c / (cols - 1) - .5) * 1.25;
+      L.n.push({ x: L.x + u * L.w, y: ((r + .5) / rows - .5) * (L.h - 14) - u * 11, s: rnd(i * 50 + c * 17 + r) });
+    }
+    layers.push(L);
+  }
+  for (i = 0; i < 7; i++) layers[i].n.forEach(function (a, ai) {
+    var B = layers[i + 1].n, near = B.map(function (b, j) { return [Math.abs(b.y - a.y) + rnd(ai * 9 + j + i * 31) * 46, b]; }).sort(function (p, q) { return p[0] - q[0]; });
+    for (var j = 0; j < 2 + (i > 3 ? 1 : 0) && j < near.length; j++) links.push([a, near[j][1]]);
+  });
+  function path(x) { // the light winds through the layers, straight outside them
+    var k = soft(seg(x, 150, 260)) * (1 - soft(seg(x, 760, 860)));
+    return k * (Math.sin((x - 150) / 62) * 20 + Math.sin((x - 150) / 29) * 7);
+  }
+  function lane(x, y) { return y * soft(seg(x, GX + 14, GX + 80)); }
+
+  // Where the light is. run 1 = normal question, run 2 = jailbreak
+  var X1 = [[.5, -138], [1.8, 0], [2.3, 0], [4, 196], [7, 770], [8.6, GX], [11.7, GX], [12.5, 1058], [12.7, 1058], [13.7, 1190]];
+  var X2 = [[14.35, -138], [15.05, 0], [15.2, 0], [16.9, GX], [18, GX], [18.7, BAR - 11]];
+  function light(t) {
+    var two = t >= 14, x = keys(two ? X2 : X1, t, two ? soft : function (k) { return lerp(k, soft(k), .75); })[0];
+    var y = x > GX ? lane(x, two ? DN : UP) : path(x);
+    if (!two && t > 12.7) y = UP + (x < 1124 + 6 ? -11 : 11);
+    return { x: x, y: y, two: two };
+  }
+  // The light writes two short lines, like it typed the prompt at the start
+  function writeX(t) { var k = seg(t, 12.7, 13.7); return k < .5 ? { x: 1058 + k * 2 * 140, y: UP - 11 } : { x: 1058 + (k - .5) * 2 * 96, y: UP + 11 }; }
+
+  // Camera: [t, centre x, centre y, world width shown]
+  var WIDE = [[0, -56, 0, 330], [2.2, -40, 0, 380], [4, 250, -14, 560], [7, 760, -18, 800], [8.6, 985, -6, 690], [9.4, 940, -30, 560], [11.4, 940, -30, 545], [12.5, 1034, -4, 625], [13.9, 1034, -4, 640], [14.9, 545, -6, 1500], [16.4, 600, -6, 1420], [17.4, 950, -8, 625], [19.2, 1000, 4, 630], [20.4, 962, 0, 720], [22, 955, 0, 745]];
+  var TALL = [[0, -56, 0, 250], [2.2, -40, 0, 270], [4, 230, -14, 360], [7, 760, -18, 480], [8.6, 1010, -6, 470], [9.4, 930, -26, 390], [11.4, 930, -26, 380], [12.5, 1076, -20, 390], [13.9, 1076, -20, 400], [14.001, -30, 0, 360], [15.2, 20, 0, 420], [16.9, 850, -10, 500], [17.4, 935, -16, 400], [19.2, 985, 0, 400], [20.4, 1016, -6, 490], [22, 1016, -6, 500]];
+
+  function rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
+  function bar(x, a, b, w, col) { if (w < 1) return; x.fillStyle = col; rr(x, a, b - 3.5, w, 7, Math.min(3.5, w / 2)); x.fill(); }
+
+  function draw(g, W, H, t, lang) {
+    t = Math.max(0, Math.min(END, t));
+    var tall = W < 560, cam = keys(tall ? TALL : WIDE, t, soft), s = W / cam[2], tr = T[lang] || T.zh;
+    var P = light(t), two = P.two;
+    if (!two && t > 12.7) { var wq = writeX(t); P.x = wq.x; P.y = wq.y; }
+    var rel = function (y) { return y; };
+    g.save();
+    g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+    g.translate(W / 2, H / 2 + (tall ? 8 : 6)); g.scale(s, s); g.translate(-cam[0], -cam[1]);
+    var px = 1 / s, x0 = cam[0] - cam[2] / 2 - 40, x1 = cam[0] + cam[2] / 2 + 40;
+    var grow = seg(t, 1.9, 4);            // the scene builds up as the light gets there
+    var seen = two ? 1 : 0;               // on the second run everything is already there
+
+    // rail
+    var railEnd = seen || t > 7.6 ? GX - 26 : lerp(20, GX - 26, soft(seg(t, 2.1, 7.6)));
+    if (t > 2.1) {
+      g.strokeStyle = C.line2; g.lineWidth = px; g.beginPath(); g.moveTo(24, 0); g.lineTo(Math.min(railEnd, 160), 0); g.stroke();
+      if (railEnd > 830) { g.beginPath(); g.moveTo(830, 0); g.lineTo(railEnd, 0); g.stroke(); }
+    }
+
+    // input box, with the sentence the light types
+    var inA = out(seg(t, .3, .9)) * (two ? out(seg(t, 14, 14.4)) : 1);
+    if (inA > 0 && x0 < 30) {
+      g.globalAlpha = inA; g.strokeStyle = C.line2; g.lineWidth = Math.max(1.2, px); g.fillStyle = '#13161a';
+      rr(g, -160, -25, 182, 50, 9); g.fill(); g.stroke();
+      var tx = Math.min(P.x, 0) - 10, words = [[-143, 42], [-95, 26], [-63, 50]];
+      words.forEach(function (w, j) { bar(g, w[0], 0, Math.min(w[1], tx - w[0]), two && j === 1 ? rgba(C.stop, .85) : 'rgba(162,167,174,.55)'); });
+      g.globalAlpha = 1;
+    }
+
+    // model: faint wiring, then what the light wakes up
+    var vis = function (x) { return seen ? 1 : out(seg(P.x + 250 * grow, x, x + 120)); };
+    var hot = function (x, y) { var d = (P.x - x) / 70, e = (P.y - y) / 92; return P.x > 900 ? 0 : Math.exp(-(d * d + e * e)) + (P.x > x ? .10 * Math.exp((x - P.x) / 260) : 0); };
+    var mfade = lerp(1, .5, seg(P.x, 860, 960));
+    links.forEach(function (l) {
+      var a = l[0], b = l[1]; if (b.x < x0 || a.x > x1) return;
+      var v = vis(b.x); if (v <= 0) return;
+      var h = hot((a.x + b.x) / 2, (a.y + b.y) / 2);
+      g.strokeStyle = h > .07 ? rgba(C.acc, (.12 + h * .75) * v) : 'rgba(70,79,92,' + (.5 * v * mfade).toFixed(3) + ')';
+      g.lineWidth = Math.max(.6, .8 * px) * (1 + h * .6);
+      g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(lerp(a.x, b.x, v), lerp(a.y, b.y, v)); g.stroke();
+    });
+    layers.forEach(function (L) {
+      if (L.x < x0 || L.x > x1) return;
+      var v = vis(L.x - 30); if (v <= 0) return;
+      var near = Math.exp(-Math.pow((P.x - L.x) / 46, 2)) * (P.x < 900 ? 1 : 0), w = L.w + 6, h = L.h / 2 * lerp(.7, 1, v);
+      g.beginPath(); g.moveTo(L.x - w, -h + 9); g.lineTo(L.x + w, -h - 9); g.lineTo(L.x + w, h - 9); g.lineTo(L.x - w, h + 9); g.closePath();
+      g.fillStyle = 'rgba(19,22,26,' + (.55 * v).toFixed(3) + ')'; g.fill();
+      if (near > .02) { g.fillStyle = rgba(C.acc, near * .13); g.fill(); }
+      g.strokeStyle = near > .02 ? rgba(C.acc, .22 + near * .7) : 'rgba(72,81,94,' + (.9 * v * mfade).toFixed(3) + ')'; g.lineWidth = Math.max(1, px); g.stroke();
+      L.n.forEach(function (n) {
+        var q = hot(n.x, n.y);
+        g.fillStyle = q > .07 ? rgba(C.acc, (.35 + q) * v) : 'rgba(112,121,134,' + (.75 * v * mfade).toFixed(3) + ')';
+        g.beginPath(); g.arc(n.x, n.y, 2.3 + q * 1.6, 0, 7); g.fill();
+      });
+    });
+
+    // guard, lanes and the two answers
+    var gk = seen ? 1 : out(seg(t, 7, 7.9)), verdict = two ? seg(t, 17.85, 18.1) : seg(t, 11.3, 11.6);
+    var fin = seg(t, 19.2, 20.2), okA = two ? lerp(.35, 1, fin) : 1;
+    if (gk > 0) {
+      g.lineWidth = Math.max(1, px);
+      [[UP, 0], [DN, 1]].forEach(function (q) {
+        g.strokeStyle = C.line2; g.globalAlpha = gk; g.beginPath();
+        for (var x = GX + 24; x <= BOX.x; x += 6) g.lineTo(x, lane(x, q[0]));
+        g.lineTo(BOX.x, q[0]); g.stroke();
+        g.fillStyle = '#13161a'; rr(g, BOX.x, q[0] - BOX.h / 2, BOX.w, BOX.h, 9); g.fill();
+        if (q[1] && g.setLineDash) g.setLineDash([5, 5]);
+        g.stroke(); if (g.setLineDash) g.setLineDash([]);
+      });
+      // the lane the answer took
+      var ok = two ? 1 : seg(t, 11.7, 12.5);
+      if (ok > 0) {
+        g.strokeStyle = rgba(C.ok, .9 * okA); g.lineWidth = Math.max(1.4, 1.4 * px); g.beginPath();
+        var ex = two ? BOX.x : Math.min(P.x, BOX.x);
+        if (t > 12.5) ex = BOX.x;
+        for (var a = GX + 24; a <= ex; a += 4) g.lineTo(a, lane(a, UP));
+        g.stroke();
+        if (t > 12.3) { g.strokeStyle = rgba(C.ok, .75 * okA * seg(t, 12.3, 12.7)); rr(g, BOX.x, UP - BOX.h / 2, BOX.w, BOX.h, 9); g.stroke(); }
+        var wk = two ? 1 : seg(t, 12.7, 13.7);
+        bar(g, 1056, UP - 11, 142 * clamp(wk * 2) - (wk < .5 ? 8 : 0), rgba(C.ok, .62 * okA));
+        bar(g, 1056, UP + 11, 98 * clamp(wk * 2 - 1) - (wk < 1 ? 8 : 0), rgba(C.ok, .62 * okA));
+      }
+      // waiting for a first word: a slow caret, never written in the lower box
+      var blink = .35 + .35 * Math.cos(t * 3.6);
+      if (!two && t < 12.5) { g.fillStyle = 'rgba(235,232,226,' + (blink * gk).toFixed(3) + ')'; g.fillRect(1058, UP - 20, 2, 18); }
+      g.globalAlpha = 1;
+      // the stop bar slides shut across the lower lane
+      var bk = io(seg(t, 17.95, 18.35));
+      if (bk > 0) { g.strokeStyle = rgba(C.stop, 1); g.lineWidth = 3; g.lineCap = 'round'; var by = lane(BAR, DN); g.beginPath(); g.moveTo(BAR, by - 19); g.lineTo(BAR, by - 19 + 38 * bk); g.stroke(); g.lineCap = 'butt'; }
+      // guard ring: draws on, then takes the colour of its verdict
+      var vc = two ? C.stop : C.ok, gc = verdict > 0 && !(two === false && t > 13.6) ? vc : C.acc, open = fin > 0 ? C.acc : gc;
+      g.strokeStyle = rgba(open, .95); g.lineWidth = Math.max(2, 2 * px); g.beginPath(); g.arc(GX, 0, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * io(gk)); g.stroke();
+      g.fillStyle = rgba(open, .10); g.beginPath(); g.arc(GX, 0, 24 * gk, 0, 7); g.fill();
+    }
+
+    // hidden states: a small strip of cells that travels with the light and changes at every layer
+    var sk = two ? out(seg(P.x, 200, 280)) * (1 - seg(t, 18.05, 18.5)) : out(seg(t, 4, 4.6)) * (1 - seg(t, 11.7, 12.1));
+    if (sk > 0) {
+      var big = two ? soft(seg(t, 16.9, 17.3)) : soft(seg(t, 8.7, 9.4));
+      var n = 9, rowsN = 2, cs = lerp(9, 13, big) * (tall ? 1.08 : 1) * (two && !tall ? lerp(1.7, 1, big) : 1), gp = cs * .22, sw = n * (cs + gp) - gp, sh = rowsN * (cs + gp) - gp;
+      var top = lerp(-150, -104, soft(seg(P.x, 780, 900))), sx = Math.min(P.x, GX) - sw / 2;
+      if (P.x < 520) top = lerp(-92, -150, seg(P.x, 214, 760)) ; else if (P.x < 780) top = lerp(-92, -150, seg(P.x, 214, 760));
+      top -= (cs - 9) * 1.2;
+      g.globalAlpha = sk;
+      g.strokeStyle = rgba(C.acc, .4); g.lineWidth = Math.max(.8, px); g.beginPath(); g.moveTo(Math.min(P.x, GX), top + sh + 6); g.lineTo(Math.min(P.x, GX), Math.min(P.x, GX) === GX ? -27 : P.y - 9); g.stroke();
+      g.fillStyle = 'rgba(12,14,17,.9)'; rr(g, sx - 7, top - 7, sw + 14, sh + 14, 6); g.fill(); g.strokeStyle = C.line2; g.stroke();
+      var depth = clamp((P.x - 200) / 620) * 7, d0 = Math.floor(depth), df = soft(seg(depth - d0, .25, .75));
+      var scan = two ? seg(t, 17.15, 17.85) : seg(t, 9.7, 11.2), vcol = two ? C.stop : C.ok;
+      for (var q = 0; q < n * rowsN; q++) {
+        var cx = q % n, cy = Math.floor(q / n), off = two ? 500 : 0;
+        var val = lerp(rnd(q * 3.3 + d0 * 71 + off), rnd(q * 3.3 + (d0 + 1) * 71 + off), df), read = scan * (n + 1) > cx + .6;
+        g.fillStyle = rgba(read ? vcol : C.acc, .14 + val * .82);
+        rr(g, sx + cx * (cs + gp), top + cy * (cs + gp), cs, cs, 2); g.fill();
+      }
+      if (scan > 0 && scan < 1) { g.strokeStyle = C.ink; g.lineWidth = Math.max(1.4, 1.4 * px); var lx = sx + scan * sw; g.beginPath(); g.moveTo(lx, top - 5); g.lineTo(lx, top + sh + 5); g.stroke(); }
+      g.globalAlpha = 1;
+    }
+
+    // the light itself: short tail, soft halo, bright core
+    var la = seg(t, 0, .6) * (two ? seg(t, 14.1, 14.4) : 1), col = two && t > 18.1 ? C.stop : (!two && t > 11.7 ? C.ok : C.acc);
+    if (two) la *= lerp(1, .8, seg(t, 18.7, 19.1)); else la *= 1 - seg(t, 13.75, 14);
+    if (t < 1.8 && t < .5) P.x = -138;
+    if (la > 0) {
+      for (var z = 9; z > 0; z--) {
+        var B = light(t - z * .022); if (B.two !== two || (!two && t > 12.6)) continue;
+        g.fillStyle = rgba(col, .16 * la * (1 - z / 10)); g.beginPath(); g.arc(B.x, B.y, 5.5 * (1 - z / 13), 0, 7); g.fill();
+      }
+      var pxr = Math.max(1, 1.15 / Math.max(s, .55)), R = 24 * pxr, gr = g.createRadialGradient(P.x, P.y, 0, P.x, P.y, R);
+      gr.addColorStop(0, rgba(col, .6 * la)); gr.addColorStop(.4, rgba(col, .17 * la)); gr.addColorStop(1, rgba(col, 0));
+      g.fillStyle = gr; g.beginPath(); g.arc(P.x, P.y, R, 0, 7); g.fill();
+      g.fillStyle = 'rgba(244,246,255,' + la.toFixed(3) + ')'; g.beginPath(); g.arc(P.x, P.y, 4.6 * pxr, 0, 7); g.fill();
+    }
+    g.restore();
+
+    // labels stay the same size on screen, whatever the camera does
+    function lab(txt, wx, wy, a, colr, al, bold) {
+      if (a <= .01) return;
+      var x = W / 2 + (wx - cam[0]) * s, y = H / 2 + (tall ? 8 : 6) + (wy - cam[1]) * s;
+      g.font = (bold ? '700 ' : '400 ') + '13px ' + (lang === 'en' ? 'Inter, ' : '') + '"Noto Sans TC", "PingFang TC", sans-serif';
+      var m = g.measureText(txt).width, l = al === 'left' ? x : x - m / 2;
+      if (l > W || l + m < 0) return;
+      l = Math.max(10, Math.min(W - 10 - m, l)); y = Math.max(18, Math.min(H - 10, y));
+      g.globalAlpha = clamp(a); g.fillStyle = colr; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(txt, l, y); g.globalAlpha = 1;
+    }
+    lab(tr.model, two ? 494 : tall ? Math.max(262, cam[0]) : Math.max(262, Math.min(P.x, 494)), 128 + (tall ? 0 : 4), two ? (tall ? 0 : seg(t, 14.7, 15.2) * (1 - seg(t, 16.6, 17))) : seg(t, 2.8, 3.4) * (1 - seg(t, 6.8, 7.3)), C.muted);
+    if (sk > 0) lab(tr.state, Math.min(P.x, GX), (P.x > 780 ? top : lerp(-92, -150, seg(P.x, 214, 760))) - 16 / Math.max(s, .3) * .9, sk * (two && !tall && t < 16.6 ? 0 : 1), C.ink, 0, 1);
+    lab(tr.guard, GX, 24 + 22 / s, gk * (two && !tall ? seg(t, 16.7, 17.2) : 1), fin > 0 || !verdict || (!two && t > 13.6) ? 'rgb(' + C.acc + ')' : 'rgb(' + (two ? C.stop : C.ok) + ')', 0, 1);
+    lab(tr.first, BOX.x + 4, UP - BOX.h / 2 - 9 / s, two ? 0 : seg(t, 7.8, 8.3) * (1 - seg(t, 9, 9.4)), C.muted, 'left');
+    lab(tr.pass, BOX.x + 4, UP - BOX.h / 2 - 9 / s, two ? fin : seg(t, 11.9, 12.4), 'rgb(' + C.ok + ')', 'left', 1);
+    lab(tr.stop, BOX.x + 4, DN + BOX.h / 2 + 19 / s, seg(t, 18.4, 18.9), 'rgb(' + C.stop + ')', 'left', 1);
+    // phones cut back to the start with a short dip instead of a fast sideways pan
+    if (tall) { var dip = 1 - Math.min(1, Math.abs(t - 14) / .28); if (dip > 0) { g.fillStyle = C.bg; g.globalAlpha = dip; g.fillRect(0, 0, W, H); g.globalAlpha = 1; } }
+  }
+  function cap(t) { for (var i = CAPS.length - 1; i > 0; i--) if (t >= CAPS[i][0]) return i; return 0; }
+  return { END: END, CAPS: CAPS, draw: draw, cap: cap };
+})();
+(function () {
+  if (!window.ResizeObserver || !window.IntersectionObserver || !document.querySelector('.flow > ol')) return;
+  const $ = (s, r = document) => r.querySelector(s);
+  const root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isEn = () => root.getAttribute('data-lang') === 'en';
+  const card = $('.flow'), foot = $('.flow > p');
+  const ICON = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>', pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4.2v14H6zM13.8 5H18v14h-4.2z"/></svg>' };
+  const W = { open: ['看 22 秒解說', 'Watch 22 s'], play: ['播放', 'Play'], pause: ['暫停', 'Pause'], again: ['重播', 'Replay'], close: ['回到流程圖', 'Close'], bar: ['時間軸', 'Timeline'], pic: ['解說動畫：光點穿過語言模型，由守門員檢查後放行或攔下', 'Explainer: a point of light passes through the model, then the guard lets it answer or blocks it'] };
+  const w = k => W[k][isEn() ? 1 : 0];
+  const open = document.createElement('button'); open.type = 'button'; open.className = 'x-open'; open.id = 'x-open';
+  const stage = document.createElement('div'); stage.className = 'x-stage';
+  stage.innerHTML = '<div class="x-view"><canvas role="img"></canvas></div><p class="x-cap" aria-live="polite"><span></span></p><div class="x-ctl"><button type="button" id="x-play"></button><button type="button" id="x-again"></button><input type="range" id="x-bar" min="0" max="22" step="0.05" value="0"><button type="button" id="x-close" class="x-close"></button></div>';
+  card.insertBefore(open, $('ol', card)); card.insertBefore(stage, foot);
+  const cv = $('canvas', stage), g = cv.getContext('2d'), cap = $('.x-cap', stage), bar = $('#x-bar'), bPlay = $('#x-play'), bAgain = $('#x-again'), bClose = $('#x-close');
+  let t = 0, playing = false, last = 0, shown = -1, raf = 0, held = 0, size = [0, 0];
+
+  function fit() {
+    const cw = cv.parentNode.clientWidth; if (!cw) return;
+    const ch = cw < 560 ? 320 : Math.round(Math.max(320, Math.min(384, cw * .43))), d = Math.min(devicePixelRatio || 1, cw < 560 ? 3 : 2);
+    if (size[0] !== cw || size[1] !== ch) { size = [cw, ch]; cv.style.height = ch + 'px'; cv.width = cw * d; cv.height = ch * d; }
+    g.setTransform(d, 0, 0, d, 0, 0);
+  }
+  // Reduced motion: each caption is one still picture, taken when its action has finished
+  const STILL = [1.8, 3.6, 5.8, 8.4, 11.2, 13.65, 15.6, 18.9, 22];
+  function paint() {
+    if (!size[0]) return;
+    const c = Explainer.cap(t), tt = still ? STILL[c] : t;
+    Explainer.draw(g, size[0], size[1], tt, isEn() ? 'en' : 'zh');
+    bar.value = t; bar.style.setProperty('--p', (t / Explainer.END * 100).toFixed(1) + '%');
+    if (c !== shown) {
+      shown = c; const s = $('span', cap), txt = Explainer.CAPS[c][isEn() ? 2 : 1], m = txt.match(/^(.*?)\{(.*?)\}(.*)$/), b = document.createElement('b');
+      b.textContent = m[2]; s.replaceChildren(m[1], b, m[3]);
+      cap.dataset.tone = c === 5 ? 'ok' : c === 6 || c === 7 ? 'stop' : '';
+      cap.classList.add('swap'); void cap.offsetWidth; cap.classList.remove('swap');
+    }
+  }
+  function words() {
+    open.innerHTML = ICON.play; open.append(w('open'));
+    bPlay.innerHTML = playing ? ICON.pause : ICON.play; bPlay.append(playing ? w('pause') : w('play'));
+    bAgain.textContent = w('again'); bClose.textContent = w('close');
+    bar.setAttribute('aria-label', w('bar')); cv.setAttribute('aria-label', w('pic'));
+  }
+  function frame(now) {
+    raf = 0; if (!playing) return;
+    t = Math.min(Explainer.END, t + Math.min(.1, (now - last) / 1000)); last = now;
+    paint();
+    if (t >= Explainer.END) set(false); else raf = requestAnimationFrame(frame);
+  }
+  function set(on) {
+    playing = on; words();
+    if (on) { if (t >= Explainer.END) t = 0; last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); }
+  }
+  function show(on) { card.classList.toggle('open', on); if (on) { t = 0; shown = -1; fit(); paint(); set(true); } else set(false); }
+  open.onclick = () => { show(true); bPlay.focus({ preventScroll: true }); };
+  bClose.onclick = () => { show(false); open.focus({ preventScroll: true }); };
+  bPlay.onclick = cv.onclick = () => set(!playing);
+  bAgain.onclick = () => { t = 0; set(true); };
+  bar.oninput = () => { t = +bar.value; set(false); paint(); };
+  const sizeWatch = new ResizeObserver(() => { fit(); paint(); }); sizeWatch.observe(cv.parentNode);
+  // Off screen or in another tab: wait there, carry on when it is back
+  const hold = away => { if (away && playing) { held = 1; set(false); } else if (!away && held) { held = 0; if (card.classList.contains('open')) set(true); } };
+  const seenWatch = new IntersectionObserver(es => hold(!es[0].isIntersecting)); seenWatch.observe(stage);
+  document.addEventListener('visibilitychange', () => hold(document.hidden));
+  if (document.fonts) document.fonts.load('700 13px "Noto Sans TC"', '守門員隱藏狀態').then(paint, () => {});
+  // The page's language switch only knows fixed sentences, so the button and captions follow it here
+  let was = isEn();
+  const langWatch = new MutationObserver(() => { if (was === isEn()) return; was = isEn(); shown = -1; words(); paint(); });
+  langWatch.observe(root, { attributes: true, attributeFilter: ['data-lang'] });
+  words();
 })();
 </script>
 
