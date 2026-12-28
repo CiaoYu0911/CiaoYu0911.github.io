@@ -708,8 +708,19 @@ header.hero::before { content: none; }
 .wall .lf { transform-box: fill-box; transform-origin: 50% 100%; }
 .js .wall .lf { opacity: 0; transition: opacity .5s ease-out; transition-delay: calc(var(--k) * 45ms + var(--n) * 90ms); }
 .js .wall.go .lf { opacity: 1; }
-@media (max-width: 1100px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 12px; } }
-@media (max-width: 560px) { .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 40px; } }
+/* narrower windows and phones: only the placing stays inside the laurel, the contest and year move below it */
+@media (max-width: 1100px) {
+  .wall { gap: 24px 12px; margin-bottom: 48px; }
+  .wall li { container-type: inline-size; align-content: start; }
+  .wall svg { grid-area: auto; max-width: none; }
+  .wall .in { display: contents; }
+  .wall .scope, .wall b { position: absolute; left: 0; right: 0; line-height: 1; letter-spacing: 0; }
+  .wall .scope { top: 24cqw; font-size: max(10.5px, 9cqw); }
+  .wall b, :root[data-lang="en"] .wall b { top: 40cqw; font-size: 19cqw; }
+  .wall .name { margin-top: 8px; font-size: 12.5px; }
+  .wall .yr { margin-top: 2px; }
+}
+@media (max-width: 640px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 10px; margin-bottom: 36px; } }
 </style>
 </head>
 <body>
