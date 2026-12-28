@@ -721,6 +721,14 @@ header.hero::before { content: none; }
   ul.wins .medals { grid-column: 1; grid-row: 1 / span 2; flex-direction: column; align-items: center; gap: 12px; padding-top: 2px; }
   ul.wins .year { grid-column: 2; grid-row: 1; }
   ul.wins .win-title { grid-column: 2; grid-row: 2; }
+  /* two results: the national medal stays left, the city one sits under the title */
+  ul.wins li:has(.medal + .medal) { grid-template-rows: auto auto 1fr; }
+  ul.wins li:has(.medal + .medal) .medals { display: contents; }
+  ul.wins .medal:has(+ .medal) { grid-column: 2; grid-row: 3; display: inline-flex; align-items: center; justify-self: start; width: auto; gap: 8px; margin-top: 8px; }
+  ul.wins .medal:has(+ .medal) svg { width: 28px; height: 28px; }
+  ul.wins .medal:has(+ .medal) small { font-size: 13px; }
+  ul.wins .medal + .medal { grid-column: 1; grid-row: 1 / span 3; justify-self: center; align-self: start; margin-top: 2px; }
+  ul.wins .medal:has(+ .medal) .m-shine { left: 1px; top: calc(50% - 13px); width: 26px; height: 26px; }
   ul.list.ol li { grid-template-columns: 38px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 14px; row-gap: 2px; }
   ul.list.ol li > .oi { grid-column: 1; grid-row: 1 / span 2; }
   ul.list.ol li > .r { grid-column: 2; grid-row: 1; justify-self: start; padding-top: 0; }
