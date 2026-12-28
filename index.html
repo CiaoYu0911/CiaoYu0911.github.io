@@ -629,6 +629,90 @@ nav.top ul.ind::after { opacity: 1; }
 .journey.light > li.now .jy { color: var(--accent); }
 .journey.light > li.now .jd { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 24%, transparent); }
 @media (max-width: 760px) { .journey.light .jl { left: 5.5px; top: 0; } }
+/* ---- v11 (2026-12-28): hidden-state field in the hero, border beam, fuller layout ---- */
+.wrap { max-width: 1112px; }
+header.hero::before { content: none; }
+.field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+@media (min-width: 761px) {
+  header.hero { display: grid; align-items: center; min-height: min(calc(100svh - 58px), 760px); }
+  header.hero > .wrap { width: 100%; }
+  .hero-grid.has-avatar { grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; }
+  .avatar { margin-right: clamp(0px, 4vw, 56px); }
+  h1 { font-size: clamp(56px, 8.6vw, 104px); }
+  :root[data-lang="en"] h1 { font-size: clamp(52px, 7.6vw, 92px); line-height: 1; }
+  section { padding-block: 72px; }
+  h2 { font-size: 36px; }
+  :root[data-lang="en"] h2 { font-size: 40px; }
+}
+/* the portrait's ring glows for a moment when the light arrives */
+.avatar::before { animation: none; opacity: .5; }
+.av-clip { transition: box-shadow .5s ease-out; }
+.avatar.lit .av-clip { box-shadow: 0 0 0 3px var(--accent), 0 0 0 11px color-mix(in srgb, var(--accent) 20%, transparent); }
+/* one light travels round the research card, then stops; pointing at the card runs it again */
+@property --beam { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.flow::before { content: ""; position: absolute; inset: -1px; border-radius: 11px; padding: 1.5px; pointer-events: none; opacity: 0; z-index: 2;
+  background: conic-gradient(from var(--beam), transparent 0 62%, color-mix(in srgb, var(--accent) 30%, transparent) 76%, var(--accent) 90%, #fff 97%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.flow.beam::before { animation: beam 4.5s cubic-bezier(.45, .05, .4, 1) 1; }
+@keyframes beam { 0% { --beam: 0deg; opacity: 0; } 12% { opacity: 1; } 82% { opacity: 1; } 100% { --beam: 540deg; opacity: 0; } }
+/* papers: the title leads, the certificate is a small picture beside it */
+.pub { padding: 24px; }
+.pub .paper { font-size: 18px; }
+:root[data-lang="en"] .pub .paper { font-size: 19px; line-height: 1.45; }
+.pub .venue { font-size: 14.5px; color: var(--muted); }
+.pub .venue + .paper { color: var(--ink); }
+@media (min-width: 761px) {
+  .pub { grid-template-columns: 96px minmax(0, 1fr); column-gap: 24px; }
+  .pub.has-photo { grid-template-columns: 96px minmax(0, 1fr) 208px; column-gap: 24px; }
+  .pub.has-photo .pub-photo { margin: 0; align-self: center; }
+}
+@media (max-width: 760px) { .pub.has-photo .pub-photo { max-width: 208px; margin: 4px 0 0; } }
+/* medals are for awards; finals, projects and roles get a plain line icon */
+.win-ic { display: grid; justify-items: center; gap: 6px; width: 100%; color: var(--accent); }
+.win-ic svg { width: 38px; height: 38px; padding: 9px; border: 1px solid var(--line2); border-radius: 50%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.win-ic small { font-size: 11px; line-height: 1.3; color: var(--muted); text-align: center; }
+.cols.one { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+.skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; align-items: start; }
+@media (min-width: 761px) {
+  #tech ul.wins { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+  #tech ul.wins li { grid-template-columns: 92px minmax(0, 1fr) auto; padding-block: 18px; }
+  #tech .cols > div > ul.wins > li:first-child { grid-column: 1 / -1; }
+  #tech .cols > div > ul.wins > li:first-child .win-title { font-size: 20px; }
+  #tech ul.wins li:nth-last-child(2) { border-bottom: 0; }
+  #tech details ul.wins li:nth-last-child(2) { border-bottom: 1px solid var(--line); }
+  #tech details ul.wins li:nth-last-child(1) { border-bottom: 0; }
+  .campus { gap: 16px; }
+  #leadership .campus > div { align-self: stretch; padding: 28px; }
+}
+@media (max-width: 760px) { .skills { grid-template-columns: minmax(0, 1fr); } }
+/* struck-coin medals */
+.medal, .badge-flag { width: 52px; gap: 6px; }
+.medal svg, .badge-flag svg { width: 50px; height: 50px; }
+.medal text { font-family: "Noto Serif", serif; font-size: 18px; font-weight: 600; fill-opacity: 1; }
+.medal text.cjk { font-family: "Noto Serif TC", serif; font-size: 13.5px; font-weight: 700; }
+.medal.gold text { fill: url(#mt-gold); } .medal.silver text { fill: url(#mt-silver); } .medal.bronze text { fill: url(#mt-bronze); }
+.medal small, .badge-flag small { letter-spacing: .02em; }
+.m-shine { left: calc(50% - 22px); top: 3px; width: 44px; height: 44px; }
+@media (min-width: 761px) { #tech ul.wins li { grid-template-columns: 110px minmax(0, 1fr) auto; } }
+/* finals and projects: the same line icon in a rounded tile as the rest of the site */
+.win-ic { gap: 8px; }
+.win-ic svg { width: 40px; height: 40px; padding: 9px; border: 0; border-radius: 10px; background: var(--accent-soft); stroke-width: 1.8; }
+/* awards wall: festival laurels, the placing in the middle */
+.wall { list-style: none; margin: 0 0 56px; padding: 8px 0 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.wall li { position: relative; display: grid; place-items: center; text-align: center; }
+.wall svg { grid-area: 1 / 1; width: 100%; max-width: 184px; height: auto; }
+.wall .in { grid-area: 1 / 1; display: grid; justify-items: center; gap: 3px; width: 62%; padding-top: 2px; }
+.wall .scope { font-size: 12px; line-height: 1.3; color: var(--muted); }
+.wall b { font-family: "Noto Serif", "Noto Serif TC", serif; font-size: 29px; font-weight: 700; line-height: 1.15; letter-spacing: .04em; white-space: nowrap; }
+.wall .name { font-size: 12px; line-height: 1.35; color: var(--ink); text-wrap: balance; }
+.wall .yr { font-family: var(--mono); font-size: 11.5px; line-height: 1.3; color: var(--muted); }
+:root[data-lang="en"] .wall b { font-size: 27px; letter-spacing: 0; }
+.wall b { color: var(--ink); }
+.wall .lf { transform-box: fill-box; transform-origin: 50% 100%; }
+.js .wall .lf { opacity: 0; transition: opacity .5s ease-out; transition-delay: calc(var(--k) * 45ms + var(--n) * 90ms); }
+.js .wall.go .lf { opacity: 1; }
+@media (max-width: 900px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 12px; } }
+@media (max-width: 560px) { .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 40px; } }
 </style>
 </head>
 <body>
@@ -636,73 +720,41 @@ nav.top ul.ind::after { opacity: 1; }
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <radialGradient id="g-gold" cx=".34" cy=".3" r=".85">
-      <stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#E9B93A"/><stop offset="1" stop-color="#A8730C"/>
-    </radialGradient>
-    <linearGradient id="r-gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFE7A0"/><stop offset=".5" stop-color="#E9B93A"/><stop offset="1" stop-color="#7A5206"/>
-    </linearGradient>
-    <symbol id="medal-gold" viewBox="0 0 36 44">
-      <path d="M10.5 0h6.5l2.6 14h-6.6z" fill="#1d2430"/>
-      <path d="M25.5 0h-6.5l-2.6 14h6.6z" fill="#2a3340"/>
-      <path d="M13.1 0h1.4l2.6 13.6h-1.4z" fill="#E9B93A"/>
-      <path d="M22.9 0h-1.4l-2.6 13.6h1.4z" fill="#E9B93A"/>
-      <circle cx="18" cy="29.6" r="13.6" fill="#000" fill-opacity=".35"/>
-      <circle cx="18" cy="29" r="13.6" fill="url(#r-gold)"/>
-      <circle cx="18" cy="29" r="11.2" fill="url(#g-gold)"/>
-      <circle cx="18" cy="29" r="11.2" fill="none" stroke="#7A5206" stroke-opacity=".55" stroke-width=".7"/>
-      <ellipse cx="14.2" cy="24.4" rx="5.2" ry="2.6" transform="rotate(-28 14.2 24.4)" fill="#fff" fill-opacity=".28"/>
+    <linearGradient id="mr-gold" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".3" stop-color="#F0C04A"/><stop offset=".52" stop-color="#9A6A10"/><stop offset=".74" stop-color="#F0C04A"/><stop offset="1" stop-color="#9A6A10"/></linearGradient>
+    <linearGradient id="mt-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset="1" stop-color="#F0C04A"/></linearGradient>
+    <radialGradient id="mf-gold" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#2b2008"/><stop offset="1" stop-color="#120d04"/></radialGradient>
+    <symbol id="medal-gold" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="22.2" fill="none" stroke="#F0C04A" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray=".9 .84"/>
+      <circle cx="24" cy="24" r="21" fill="url(#mr-gold)"/>
+      <circle cx="24" cy="24" r="18.4" fill="url(#mf-gold)" stroke="#9A6A10" stroke-width=".6"/>
+      <g fill="url(#mt-gold)" fill-opacity=".85"><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(19.61 37.51) rotate(-94.0) scale(1.05)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(14.87 34.88) rotate(-72.0) scale(0.98)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(11.46 30.67) rotate(-50.0) scale(0.91)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(9.88 25.48) rotate(-28.0) scale(0.84)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(10.35 20.09) rotate(-6.0) scale(0.77)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(12.81 15.26) rotate(16.0) scale(0.70)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(28.39 37.51) rotate(94.0) scale(1.05)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(33.13 34.88) rotate(72.0) scale(0.98)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(36.54 30.67) rotate(50.0) scale(0.91)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(38.12 25.48) rotate(28.0) scale(0.84)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(37.65 20.09) rotate(6.0) scale(0.77)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(35.19 15.26) rotate(-16.0) scale(0.70)"/></g>
     </symbol>
-    <radialGradient id="g-silver" cx=".34" cy=".3" r=".85">
-      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#C9D1D9"/><stop offset="1" stop-color="#7E8893"/>
-    </radialGradient>
-    <linearGradient id="r-silver" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F4F7FA"/><stop offset=".5" stop-color="#C9D1D9"/><stop offset="1" stop-color="#56606B"/>
-    </linearGradient>
-    <symbol id="medal-silver" viewBox="0 0 36 44">
-      <path d="M10.5 0h6.5l2.6 14h-6.6z" fill="#1d2430"/>
-      <path d="M25.5 0h-6.5l-2.6 14h6.6z" fill="#2a3340"/>
-      <path d="M13.1 0h1.4l2.6 13.6h-1.4z" fill="#C9D1D9"/>
-      <path d="M22.9 0h-1.4l-2.6 13.6h1.4z" fill="#C9D1D9"/>
-      <circle cx="18" cy="29.6" r="13.6" fill="#000" fill-opacity=".35"/>
-      <circle cx="18" cy="29" r="13.6" fill="url(#r-silver)"/>
-      <circle cx="18" cy="29" r="11.2" fill="url(#g-silver)"/>
-      <circle cx="18" cy="29" r="11.2" fill="none" stroke="#56606B" stroke-opacity=".55" stroke-width=".7"/>
-      <ellipse cx="14.2" cy="24.4" rx="5.2" ry="2.6" transform="rotate(-28 14.2 24.4)" fill="#fff" fill-opacity=".28"/>
+    <linearGradient id="mr-silver" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".3" stop-color="#C3CCD6"/><stop offset=".52" stop-color="#66717E"/><stop offset=".74" stop-color="#C3CCD6"/><stop offset="1" stop-color="#66717E"/></linearGradient>
+    <linearGradient id="mt-silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C3CCD6"/></linearGradient>
+    <radialGradient id="mf-silver" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#20262e"/><stop offset="1" stop-color="#0d1014"/></radialGradient>
+    <symbol id="medal-silver" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="22.2" fill="none" stroke="#C3CCD6" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray=".9 .84"/>
+      <circle cx="24" cy="24" r="21" fill="url(#mr-silver)"/>
+      <circle cx="24" cy="24" r="18.4" fill="url(#mf-silver)" stroke="#66717E" stroke-width=".6"/>
+      <g fill="url(#mt-silver)" fill-opacity=".85"><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(19.61 37.51) rotate(-94.0) scale(1.05)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(14.87 34.88) rotate(-72.0) scale(0.98)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(11.46 30.67) rotate(-50.0) scale(0.91)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(9.88 25.48) rotate(-28.0) scale(0.84)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(10.35 20.09) rotate(-6.0) scale(0.77)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(12.81 15.26) rotate(16.0) scale(0.70)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(28.39 37.51) rotate(94.0) scale(1.05)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(33.13 34.88) rotate(72.0) scale(0.98)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(36.54 30.67) rotate(50.0) scale(0.91)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(38.12 25.48) rotate(28.0) scale(0.84)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(37.65 20.09) rotate(6.0) scale(0.77)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(35.19 15.26) rotate(-16.0) scale(0.70)"/></g>
     </symbol>
-    <radialGradient id="g-bronze" cx=".34" cy=".3" r=".85">
-      <stop offset="0" stop-color="#FFD9BA"/><stop offset=".5" stop-color="#CC834B"/><stop offset="1" stop-color="#7F441D"/>
-    </radialGradient>
-    <linearGradient id="r-bronze" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F6BE92"/><stop offset=".5" stop-color="#CC834B"/><stop offset="1" stop-color="#58300F"/>
-    </linearGradient>
-    <symbol id="medal-bronze" viewBox="0 0 36 44">
-      <path d="M10.5 0h6.5l2.6 14h-6.6z" fill="#1d2430"/>
-      <path d="M25.5 0h-6.5l-2.6 14h6.6z" fill="#2a3340"/>
-      <path d="M13.1 0h1.4l2.6 13.6h-1.4z" fill="#CC834B"/>
-      <path d="M22.9 0h-1.4l-2.6 13.6h1.4z" fill="#CC834B"/>
-      <circle cx="18" cy="29.6" r="13.6" fill="#000" fill-opacity=".35"/>
-      <circle cx="18" cy="29" r="13.6" fill="url(#r-bronze)"/>
-      <circle cx="18" cy="29" r="11.2" fill="url(#g-bronze)"/>
-      <circle cx="18" cy="29" r="11.2" fill="none" stroke="#58300F" stroke-opacity=".55" stroke-width=".7"/>
-      <ellipse cx="14.2" cy="24.4" rx="5.2" ry="2.6" transform="rotate(-28 14.2 24.4)" fill="#fff" fill-opacity=".28"/>
+    <linearGradient id="mr-bronze" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#FFD9B8"/><stop offset=".3" stop-color="#D08A52"/><stop offset=".52" stop-color="#7A431C"/><stop offset=".74" stop-color="#D08A52"/><stop offset="1" stop-color="#7A431C"/></linearGradient>
+    <linearGradient id="mt-bronze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD9B8"/><stop offset="1" stop-color="#D08A52"/></linearGradient>
+    <radialGradient id="mf-bronze" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#2a180d"/><stop offset="1" stop-color="#120a06"/></radialGradient>
+    <symbol id="medal-bronze" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="22.2" fill="none" stroke="#D08A52" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray=".9 .84"/>
+      <circle cx="24" cy="24" r="21" fill="url(#mr-bronze)"/>
+      <circle cx="24" cy="24" r="18.4" fill="url(#mf-bronze)" stroke="#7A431C" stroke-width=".6"/>
+      <g fill="url(#mt-bronze)" fill-opacity=".85"><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(19.61 37.51) rotate(-94.0) scale(1.05)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(14.87 34.88) rotate(-72.0) scale(0.98)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(11.46 30.67) rotate(-50.0) scale(0.91)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(9.88 25.48) rotate(-28.0) scale(0.84)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(10.35 20.09) rotate(-6.0) scale(0.77)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(12.81 15.26) rotate(16.0) scale(0.70)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(28.39 37.51) rotate(94.0) scale(1.05)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(33.13 34.88) rotate(72.0) scale(0.98)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(36.54 30.67) rotate(50.0) scale(0.91)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(38.12 25.48) rotate(28.0) scale(0.84)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(37.65 20.09) rotate(6.0) scale(0.77)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(35.19 15.26) rotate(-16.0) scale(0.70)"/></g>
     </symbol>
-    <radialGradient id="g-honor" cx=".34" cy=".3" r=".85">
-      <stop offset="0" stop-color="#36407A"/><stop offset="1" stop-color="#161B36"/>
-    </radialGradient>
-    <linearGradient id="r-honor" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#E9EDFF"/><stop offset=".5" stop-color="#9DAFFF"/><stop offset="1" stop-color="#5A69C4"/>
-    </linearGradient>
-    <symbol id="medal-honor" viewBox="0 0 36 44">
-      <path d="M10.5 0h6.5l2.6 14h-6.6z" fill="#1d2430"/>
-      <path d="M25.5 0h-6.5l-2.6 14h6.6z" fill="#2a3340"/>
-      <path d="M13.1 0h1.4l2.6 13.6h-1.4z" fill="#9DAFFF"/>
-      <path d="M22.9 0h-1.4l-2.6 13.6h1.4z" fill="#9DAFFF"/>
-      <circle cx="18" cy="29.6" r="13.6" fill="#000" fill-opacity=".35"/>
-      <circle cx="18" cy="29" r="13.6" fill="url(#r-honor)"/>
-      <circle cx="18" cy="29" r="11.2" fill="url(#g-honor)"/>
-      <path d="M18.00 22.6 L19.70 26.90 L24.30 27.18 L20.75 30.10 L21.90 34.55 L18.00 32.08 L14.10 34.55 L15.25 30.10 L11.70 27.18 L16.30 26.90Z" fill="url(#r-honor)"/>
-      <ellipse cx="14.2" cy="24.4" rx="5.2" ry="2.6" transform="rotate(-28 14.2 24.4)" fill="#fff" fill-opacity=".12"/>
+    <linearGradient id="mr-honor" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#EEF1FF"/><stop offset=".3" stop-color="#A3B3FF"/><stop offset=".52" stop-color="#5665C0"/><stop offset=".74" stop-color="#A3B3FF"/><stop offset="1" stop-color="#5665C0"/></linearGradient>
+    <linearGradient id="mt-honor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF1FF"/><stop offset="1" stop-color="#A3B3FF"/></linearGradient>
+    <radialGradient id="mf-honor" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#1a2040"/><stop offset="1" stop-color="#0b0e1d"/></radialGradient>
+    <symbol id="medal-honor" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="22.2" fill="none" stroke="#A3B3FF" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray=".9 .84"/>
+      <circle cx="24" cy="24" r="21" fill="url(#mr-honor)"/>
+      <circle cx="24" cy="24" r="18.4" fill="url(#mf-honor)" stroke="#5665C0" stroke-width=".6"/>
+      <g fill="url(#mt-honor)" fill-opacity=".85"><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(19.61 37.51) rotate(-94.0) scale(1.05)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(14.87 34.88) rotate(-72.0) scale(0.98)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(11.46 30.67) rotate(-50.0) scale(0.91)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(9.88 25.48) rotate(-28.0) scale(0.84)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(10.35 20.09) rotate(-6.0) scale(0.77)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(12.81 15.26) rotate(16.0) scale(0.70)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(28.39 37.51) rotate(94.0) scale(1.05)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(33.13 34.88) rotate(72.0) scale(0.98)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(36.54 30.67) rotate(50.0) scale(0.91)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(38.12 25.48) rotate(28.0) scale(0.84)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(37.65 20.09) rotate(6.0) scale(0.77)"/><path d="M0 -3.1C1.5 -1.4 1.5 .9 0 2.6C-1.5 .9 -1.5 -1.4 0 -3.1z" transform="translate(35.19 15.26) rotate(-16.0) scale(0.70)"/></g><path d="M24 16.6l2.2 4.7 5.1.6-3.8 3.5 1 5.1-4.5-2.500-4.5 2.500 1-5.1-3.800-3.500 5.100-.6z" fill="url(#mt-honor)"/>
     </symbol>
     <symbol id="flag" viewBox="0 0 36 44">
       <path d="M8 4v38" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
@@ -728,6 +780,7 @@ nav.top ul.ind::after { opacity: 1; }
 <button type="button" class="to-top" id="to-top" aria-label="回到頂端" data-en-aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
 
 <header class="hero" id="top">
+  <canvas class="field" id="field" aria-hidden="true"></canvas>
   <div class="wrap hero-grid has-avatar">
     <div>
       <p class="eyebrow">AI Security · LLM Jailbreak Detection</p>
@@ -780,7 +833,7 @@ nav.top ul.ind::after { opacity: 1; }
         <p>目標是在模型吐出第一個字之前完成判斷。此為研究構想示意，成效仍在驗證中。</p>
       </figure>
       <div class="pubs">
-        <article class="pub is-ok">
+        <article class="pub is-ok has-photo">
           <div class="when"><span class="pub-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 19l4-4 4 4M12 15v-2M7.5 8h9M7.5 11h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>2026</span></div>
           <div>
             <p class="venue">2026 Taiwan–France Joint Research Workshop on Cybersecurity &amp; AI</p>
@@ -788,8 +841,8 @@ nav.top ul.ind::after { opacity: 1; }
             <p class="authors"><b>Ciao-Yu Chuang</b>, Yen-Cheng Shih, Yueh-Ting Hsieh, Casper Chen, Zhi-Jie Li, Ching-Hao Mao</p>
             <div class="meta"><span class="pill ok">已發表</span><span class="pill intl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>Workshop 學生海報</span><span class="pill role">第一作者暨通訊作者</span></div>
             <div class="pub-links"><a href="twfr2026-poster.pdf" target="_blank" rel="noopener" data-goatcounter-click="poster-pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6M10 17h6"/></svg>海報 PDF</a></div>
-            <figure class="pub-photo"><a href="twfr2026-certificate.jpg" target="_blank" rel="noopener"><img src="twfr2026-certificate-sm.jpg" alt="2026 台法資安與 AI 聯合研究工作坊證書" data-en-alt="Certificate, 2026 Taiwan–France Joint Research Workshop on Cybersecurity &amp; AI" width="880" height="620" loading="lazy"></a></figure>
           </div>
+          <figure class="pub-photo"><a href="twfr2026-certificate.jpg" target="_blank" rel="noopener"><img src="twfr2026-certificate-sm.jpg" alt="2026 台法資安與 AI 聯合研究工作坊證書" data-en-alt="Certificate, 2026 Taiwan–France Joint Research Workshop on Cybersecurity &amp; AI" width="880" height="620" loading="lazy"></a></figure>
         </article>
         <article class="pub is-wait">
           <div class="when"><span class="pub-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.5 2.8v5.6c0 4.6-3.1 8.6-7.5 10.1-4.4-1.5-7.5-5.5-7.5-10.1V5.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>2027</span></div>
@@ -809,15 +862,15 @@ nav.top ul.ind::after { opacity: 1; }
             <div class="meta"><span class="pill wait">審查中</span><span class="pill intl">分堂議程演講投稿（30 分鐘）</span><span class="pill role">講者</span></div>
           </div>
         </article>
-        <article class="pub is-ok">
+        <article class="pub is-ok has-photo">
           <div class="when"><span class="pub-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5C4 5 5.3 4 7 4h10c1.7 0 3 1 3 2.5V19l-3-1.5-3 1.5-3-1.5L8 19l-4-1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8v6M9 11h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>2026</span></div>
           <div>
             <p class="venue">AMEE 2026 國際醫學教育研討會（維也納）</p>
             <p class="paper">Longitudinal Bloom's Taxonomy Learning Analytics in a National WBA Database: Trends in Resident EPA Reflections Using BERT and Gemini</p>
             <p class="authors">我的部分：訓練並測試中文 BERT 分類模型，把住院醫師反思分到 Bloom 五個層級</p>
             <div class="meta"><span class="pill ok" data-en="Published">已發表</span><span class="pill intl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>研討會摘要 · Short Communication</span><span class="pill role">共同作者</span></div>
-            <figure class="pub-photo"><a href="amee2026-certificate.jpg" target="_blank" rel="noopener"><img src="amee2026-certificate-sm.jpg" alt="AMEE 2026 作者證書" data-en-alt="Author certificate, AMEE 2026" width="880" height="623" loading="lazy"></a></figure>
           </div>
+          <figure class="pub-photo"><a href="amee2026-certificate.jpg" target="_blank" rel="noopener"><img src="amee2026-certificate-sm.jpg" alt="AMEE 2026 作者證書" data-en-alt="Author certificate, AMEE 2026" width="880" height="623" loading="lazy"></a></figure>
         </article>
         <article class="pub">
           <div class="when"><span class="pub-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5M10 3v5.5L4.8 18a2 2 0 0 0 1.8 3h10.8a2 2 0 0 0 1.8-3L14 8.5V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 15h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>2026–</span></div>
@@ -835,70 +888,78 @@ nav.top ul.ind::after { opacity: 1; }
   <section id="tech">
     <div class="wrap">
       <div class="sec-head"><h2><span class="no">02</span>科技與創新<span class="en">Technology &amp; Innovation</span></h2><p class="hint">競賽、證照與技能</p></div>
-      <div class="cols">
+      <ul class="wall">
+        <li class="silver" style="--n:0"><svg viewBox="0 0 200 172" aria-hidden="true"><g fill="#D5DCE4" opacity=".95"><g><path d="M111.1 155.3L115.9 154.6L120.6 153.6L125.2 152.3L129.7 150.9L134.1 149.1L138.4 147.2L142.6 145.0L146.6 142.5L150.4 139.9L154.0 137.1L157.5 134.1L160.7 130.9L163.8 127.5L166.6 123.9L169.1 120.3L171.4 116.5L173.4 112.5L175.2 108.5L176.7 104.4L177.9 100.2L178.9 95.9L179.5 91.7L179.9 87.3L180.0 83.0L179.8 78.7L179.3 74.4L178.5 70.1L177.4 65.9L176.1 61.7L174.4 57.6L172.5 53.6L170.4 49.8L168.0 46.0L165.3 42.4L162.4 38.9L159.3 35.6L155.9 32.5L152.4 29.6L148.6 26.8L144.7 24.3" fill="none" stroke="#D5DCE4" stroke-width="1.3" stroke-linecap="round"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(109) scale(0.98)"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(41) scale(0.84)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(96) scale(0.94)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(28) scale(0.81)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(83) scale(0.91)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(15) scale(0.78)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(69) scale(0.87)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(1) scale(0.75)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(54) scale(0.83)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(-14) scale(0.72)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(39) scale(0.80)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(-29) scale(0.69)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(23) scale(0.76)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(-45) scale(0.66)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(8) scale(0.73)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(-60) scale(0.62)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-6) scale(0.69)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-74) scale(0.59)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-20) scale(0.65)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-88) scale(0.56)"/><path class="lf" style="--k:10" d="M0 0C-4 -4 -4.200 -11 0 -17C4.200 -11 4 -4 0 0z" transform="translate(144.7 24.3) rotate(-59) scale(.66)"/></g><g transform="translate(200 0) scale(-1 1)"><path d="M111.1 155.3L115.9 154.6L120.6 153.6L125.2 152.3L129.7 150.9L134.1 149.1L138.4 147.2L142.6 145.0L146.6 142.5L150.4 139.9L154.0 137.1L157.5 134.1L160.7 130.9L163.8 127.5L166.6 123.9L169.1 120.3L171.4 116.5L173.4 112.5L175.2 108.5L176.7 104.4L177.9 100.2L178.9 95.9L179.5 91.7L179.9 87.3L180.0 83.0L179.8 78.7L179.3 74.4L178.5 70.1L177.4 65.9L176.1 61.7L174.4 57.6L172.5 53.6L170.4 49.8L168.0 46.0L165.3 42.4L162.4 38.9L159.3 35.6L155.9 32.5L152.4 29.6L148.6 26.8L144.7 24.3" fill="none" stroke="#D5DCE4" stroke-width="1.3" stroke-linecap="round"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(109) scale(0.98)"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(41) scale(0.84)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(96) scale(0.94)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(28) scale(0.81)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(83) scale(0.91)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(15) scale(0.78)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(69) scale(0.87)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(1) scale(0.75)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(54) scale(0.83)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(-14) scale(0.72)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(39) scale(0.80)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(-29) scale(0.69)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(23) scale(0.76)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(-45) scale(0.66)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(8) scale(0.73)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(-60) scale(0.62)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-6) scale(0.69)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-74) scale(0.59)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-20) scale(0.65)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-88) scale(0.56)"/><path class="lf" style="--k:10" d="M0 0C-4 -4 -4.200 -11 0 -17C4.200 -11 4 -4 0 0z" transform="translate(144.7 24.3) rotate(-59) scale(.66)"/></g></g></svg><span class="in"><span class="scope" data-en="National">全國</span><b data-en="Silver">銀獎</b><span class="name" data-en="Net-Zero Proposal">ESG 淨零提案</span><span class="yr">2024</span></span></li>
+        <li class="silver" style="--n:1"><svg viewBox="0 0 200 172" aria-hidden="true"><g fill="#D5DCE4" opacity=".95"><g><path d="M111.1 155.3L115.9 154.6L120.6 153.6L125.2 152.3L129.7 150.9L134.1 149.1L138.4 147.2L142.6 145.0L146.6 142.5L150.4 139.9L154.0 137.1L157.5 134.1L160.7 130.9L163.8 127.5L166.6 123.9L169.1 120.3L171.4 116.5L173.4 112.5L175.2 108.5L176.7 104.4L177.9 100.2L178.9 95.9L179.5 91.7L179.9 87.3L180.0 83.0L179.8 78.7L179.3 74.4L178.5 70.1L177.4 65.9L176.1 61.7L174.4 57.6L172.5 53.6L170.4 49.8L168.0 46.0L165.3 42.4L162.4 38.9L159.3 35.6L155.9 32.5L152.4 29.6L148.6 26.8L144.7 24.3" fill="none" stroke="#D5DCE4" stroke-width="1.3" stroke-linecap="round"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(109) scale(0.98)"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(41) scale(0.84)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(96) scale(0.94)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(28) scale(0.81)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(83) scale(0.91)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(15) scale(0.78)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(69) scale(0.87)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(1) scale(0.75)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(54) scale(0.83)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(-14) scale(0.72)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(39) scale(0.80)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(-29) scale(0.69)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(23) scale(0.76)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(-45) scale(0.66)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(8) scale(0.73)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(-60) scale(0.62)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-6) scale(0.69)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-74) scale(0.59)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-20) scale(0.65)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-88) scale(0.56)"/><path class="lf" style="--k:10" d="M0 0C-4 -4 -4.200 -11 0 -17C4.200 -11 4 -4 0 0z" transform="translate(144.7 24.3) rotate(-59) scale(.66)"/></g><g transform="translate(200 0) scale(-1 1)"><path d="M111.1 155.3L115.9 154.6L120.6 153.6L125.2 152.3L129.7 150.9L134.1 149.1L138.4 147.2L142.6 145.0L146.6 142.5L150.4 139.9L154.0 137.1L157.5 134.1L160.7 130.9L163.8 127.5L166.6 123.9L169.1 120.3L171.4 116.5L173.4 112.5L175.2 108.5L176.7 104.4L177.9 100.2L178.9 95.9L179.5 91.7L179.9 87.3L180.0 83.0L179.8 78.7L179.3 74.4L178.5 70.1L177.4 65.9L176.1 61.7L174.4 57.6L172.5 53.6L170.4 49.8L168.0 46.0L165.3 42.4L162.4 38.9L159.3 35.6L155.9 32.5L152.4 29.6L148.6 26.8L144.7 24.3" fill="none" stroke="#D5DCE4" stroke-width="1.3" stroke-linecap="round"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(109) scale(0.98)"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(41) scale(0.84)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(96) scale(0.94)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(28) scale(0.81)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(83) scale(0.91)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(15) scale(0.78)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(69) scale(0.87)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(1) scale(0.75)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(54) scale(0.83)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(-14) scale(0.72)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(39) scale(0.80)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(-29) scale(0.69)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(23) scale(0.76)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(-45) scale(0.66)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(8) scale(0.73)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(-60) scale(0.62)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-6) scale(0.69)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-74) scale(0.59)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-20) scale(0.65)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-88) scale(0.56)"/><path class="lf" style="--k:10" d="M0 0C-4 -4 -4.200 -11 0 -17C4.200 -11 4 -4 0 0z" transform="translate(144.7 24.3) rotate(-59) scale(.66)"/></g></g></svg><span class="in"><span class="scope" data-en="National">全國</span><b data-en="2nd">亞軍</b><span class="name" data-en="PowerTech Contest">PowerTech 科技創作</span><span class="yr">2022</span></span></li>
+        <li class="bronze" style="--n:2"><svg viewBox="0 0 200 172" aria-hidden="true"><g fill="#DDA071" opacity=".95"><g><path d="M111.1 155.3L115.9 154.6L120.6 153.6L125.2 152.3L129.7 150.9L134.1 149.1L138.4 147.2L142.6 145.0L146.6 142.5L150.4 139.9L154.0 137.1L157.5 134.1L160.7 130.9L163.8 127.5L166.6 123.9L169.1 120.3L171.4 116.5L173.4 112.5L175.2 108.5L176.7 104.4L177.9 100.2L178.9 95.9L179.5 91.7L179.9 87.3L180.0 83.0L179.8 78.7L179.3 74.4L178.5 70.1L177.4 65.9L176.1 61.7L174.4 57.6L172.5 53.6L170.4 49.8L168.0 46.0L165.3 42.4L162.4 38.9L159.3 35.6L155.9 32.5L152.4 29.6L148.6 26.8L144.7 24.3" fill="none" stroke="#DDA071" stroke-width="1.3" stroke-linecap="round"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(109) scale(0.98)"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(41) scale(0.84)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(96) scale(0.94)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(28) scale(0.81)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(83) scale(0.91)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(15) scale(0.78)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(69) scale(0.87)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(1) scale(0.75)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(54) scale(0.83)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(-14) scale(0.72)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(39) scale(0.80)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(-29) scale(0.69)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(23) scale(0.76)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(-45) scale(0.66)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(8) scale(0.73)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(-60) scale(0.62)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-6) scale(0.69)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-74) scale(0.59)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-20) scale(0.65)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-88) scale(0.56)"/><path class="lf" style="--k:10" d="M0 0C-4 -4 -4.200 -11 0 -17C4.200 -11 4 -4 0 0z" transform="translate(144.7 24.3) rotate(-59) scale(.66)"/></g><g transform="translate(200 0) scale(-1 1)"><path d="M111.1 155.3L115.9 154.6L120.6 153.6L125.2 152.3L129.7 150.9L134.1 149.1L138.4 147.2L142.6 145.0L146.6 142.5L150.4 139.9L154.0 137.1L157.5 134.1L160.7 130.9L163.8 127.5L166.6 123.9L169.1 120.3L171.4 116.5L173.4 112.5L175.2 108.5L176.7 104.4L177.9 100.2L178.9 95.9L179.5 91.7L179.9 87.3L180.0 83.0L179.8 78.7L179.3 74.4L178.5 70.1L177.4 65.9L176.1 61.7L174.4 57.6L172.5 53.6L170.4 49.8L168.0 46.0L165.3 42.4L162.4 38.9L159.3 35.6L155.9 32.5L152.4 29.6L148.6 26.8L144.7 24.3" fill="none" stroke="#DDA071" stroke-width="1.3" stroke-linecap="round"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(109) scale(0.98)"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(41) scale(0.84)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(96) scale(0.94)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(28) scale(0.81)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(83) scale(0.91)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(15) scale(0.78)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(69) scale(0.87)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(1) scale(0.75)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(54) scale(0.83)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(-14) scale(0.72)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(39) scale(0.80)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(-29) scale(0.69)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(23) scale(0.76)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(-45) scale(0.66)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(8) scale(0.73)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(-60) scale(0.62)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-6) scale(0.69)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-74) scale(0.59)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-20) scale(0.65)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-88) scale(0.56)"/><path class="lf" style="--k:10" d="M0 0C-4 -4 -4.200 -11 0 -17C4.200 -11 4 -4 0 0z" transform="translate(144.7 24.3) rotate(-59) scale(.66)"/></g></g></svg><span class="in"><span class="scope" data-en="National">全國</span><b data-en="3rd">季軍</b><span class="name" data-en="Cat Cup, hardware">貓咪盃 硬體組</span><span class="yr">2021</span></span></li>
+        <li class="gold" style="--n:3"><svg viewBox="0 0 200 172" aria-hidden="true"><g fill="#F0CF7A" opacity=".95"><g><path d="M111.1 155.3L115.9 154.6L120.6 153.6L125.2 152.3L129.7 150.9L134.1 149.1L138.4 147.2L142.6 145.0L146.6 142.5L150.4 139.9L154.0 137.1L157.5 134.1L160.7 130.9L163.8 127.5L166.6 123.9L169.1 120.3L171.4 116.5L173.4 112.5L175.2 108.5L176.7 104.4L177.9 100.2L178.9 95.9L179.5 91.7L179.9 87.3L180.0 83.0L179.8 78.7L179.3 74.4L178.5 70.1L177.4 65.9L176.1 61.7L174.4 57.6L172.5 53.6L170.4 49.8L168.0 46.0L165.3 42.4L162.4 38.9L159.3 35.6L155.9 32.5L152.4 29.6L148.6 26.8L144.7 24.3" fill="none" stroke="#F0CF7A" stroke-width="1.3" stroke-linecap="round"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(109) scale(0.98)"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(41) scale(0.84)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(96) scale(0.94)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(28) scale(0.81)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(83) scale(0.91)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(15) scale(0.78)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(69) scale(0.87)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(1) scale(0.75)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(54) scale(0.83)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(-14) scale(0.72)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(39) scale(0.80)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(-29) scale(0.69)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(23) scale(0.76)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(-45) scale(0.66)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(8) scale(0.73)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(-60) scale(0.62)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-6) scale(0.69)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-74) scale(0.59)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-20) scale(0.65)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-88) scale(0.56)"/><path class="lf" style="--k:10" d="M0 0C-4 -4 -4.200 -11 0 -17C4.200 -11 4 -4 0 0z" transform="translate(144.7 24.3) rotate(-59) scale(.66)"/></g><g transform="translate(200 0) scale(-1 1)"><path d="M111.1 155.3L115.9 154.6L120.6 153.6L125.2 152.3L129.7 150.9L134.1 149.1L138.4 147.2L142.6 145.0L146.6 142.5L150.4 139.9L154.0 137.1L157.5 134.1L160.7 130.9L163.8 127.5L166.6 123.9L169.1 120.3L171.4 116.5L173.4 112.5L175.2 108.5L176.7 104.4L177.9 100.2L178.9 95.9L179.5 91.7L179.9 87.3L180.0 83.0L179.8 78.7L179.3 74.4L178.5 70.1L177.4 65.9L176.1 61.7L174.4 57.6L172.5 53.6L170.4 49.8L168.0 46.0L165.3 42.4L162.4 38.9L159.3 35.6L155.9 32.5L152.4 29.6L148.6 26.8L144.7 24.3" fill="none" stroke="#F0CF7A" stroke-width="1.3" stroke-linecap="round"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(109) scale(0.98)"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(41) scale(0.84)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(96) scale(0.94)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(28) scale(0.81)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(83) scale(0.91)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(15) scale(0.78)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(69) scale(0.87)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(1) scale(0.75)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(54) scale(0.83)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(-14) scale(0.72)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(39) scale(0.80)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(-29) scale(0.69)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(23) scale(0.76)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(-45) scale(0.66)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(8) scale(0.73)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(-60) scale(0.62)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-6) scale(0.69)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-74) scale(0.59)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-20) scale(0.65)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-88) scale(0.56)"/><path class="lf" style="--k:10" d="M0 0C-4 -4 -4.200 -11 0 -17C4.200 -11 4 -4 0 0z" transform="translate(144.7 24.3) rotate(-59) scale(.66)"/></g></g></svg><span class="in"><span class="scope" data-en="New Taipei">新北市</span><b data-en="1st">冠軍</b><span class="name" data-en="PowerTech Contest">PowerTech 科技創作</span><span class="yr">2022</span></span></li>
+        <li class="gold" style="--n:4"><svg viewBox="0 0 200 172" aria-hidden="true"><g fill="#F0CF7A" opacity=".95"><g><path d="M111.1 155.3L115.9 154.6L120.6 153.6L125.2 152.3L129.7 150.9L134.1 149.1L138.4 147.2L142.6 145.0L146.6 142.5L150.4 139.9L154.0 137.1L157.5 134.1L160.7 130.9L163.8 127.5L166.6 123.9L169.1 120.3L171.4 116.5L173.4 112.5L175.2 108.5L176.7 104.4L177.9 100.2L178.9 95.9L179.5 91.7L179.9 87.3L180.0 83.0L179.8 78.7L179.3 74.4L178.5 70.1L177.4 65.9L176.1 61.7L174.4 57.6L172.5 53.6L170.4 49.8L168.0 46.0L165.3 42.4L162.4 38.9L159.3 35.6L155.9 32.5L152.4 29.6L148.6 26.8L144.7 24.3" fill="none" stroke="#F0CF7A" stroke-width="1.3" stroke-linecap="round"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(109) scale(0.98)"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(41) scale(0.84)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(96) scale(0.94)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(28) scale(0.81)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(83) scale(0.91)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(15) scale(0.78)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(69) scale(0.87)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(1) scale(0.75)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(54) scale(0.83)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(-14) scale(0.72)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(39) scale(0.80)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(-29) scale(0.69)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(23) scale(0.76)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(-45) scale(0.66)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(8) scale(0.73)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(-60) scale(0.62)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-6) scale(0.69)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-74) scale(0.59)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-20) scale(0.65)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-88) scale(0.56)"/><path class="lf" style="--k:10" d="M0 0C-4 -4 -4.200 -11 0 -17C4.200 -11 4 -4 0 0z" transform="translate(144.7 24.3) rotate(-59) scale(.66)"/></g><g transform="translate(200 0) scale(-1 1)"><path d="M111.1 155.3L115.9 154.6L120.6 153.6L125.2 152.3L129.7 150.9L134.1 149.1L138.4 147.2L142.6 145.0L146.6 142.5L150.4 139.9L154.0 137.1L157.5 134.1L160.7 130.9L163.8 127.5L166.6 123.9L169.1 120.3L171.4 116.5L173.4 112.5L175.2 108.5L176.7 104.4L177.9 100.2L178.9 95.9L179.5 91.7L179.9 87.3L180.0 83.0L179.8 78.7L179.3 74.4L178.5 70.1L177.4 65.9L176.1 61.7L174.4 57.6L172.5 53.6L170.4 49.8L168.0 46.0L165.3 42.4L162.4 38.9L159.3 35.6L155.9 32.5L152.4 29.6L148.6 26.8L144.7 24.3" fill="none" stroke="#F0CF7A" stroke-width="1.3" stroke-linecap="round"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(109) scale(0.98)"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(41) scale(0.84)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(96) scale(0.94)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(28) scale(0.81)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(83) scale(0.91)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(15) scale(0.78)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(69) scale(0.87)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(1) scale(0.75)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(54) scale(0.83)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(-14) scale(0.72)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(39) scale(0.80)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(-29) scale(0.69)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(23) scale(0.76)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(-45) scale(0.66)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(8) scale(0.73)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(-60) scale(0.62)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-6) scale(0.69)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-74) scale(0.59)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-20) scale(0.65)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-88) scale(0.56)"/><path class="lf" style="--k:10" d="M0 0C-4 -4 -4.200 -11 0 -17C4.200 -11 4 -4 0 0z" transform="translate(144.7 24.3) rotate(-59) scale(.66)"/></g></g></svg><span class="in"><span class="scope" data-en="New Taipei">新北市</span><b data-en="1st">冠軍</b><span class="name" data-en="Cat Cup, hardware">貓咪盃 硬體組</span><span class="yr">2021</span></span></li>
+        <li class="silver" style="--n:5"><svg viewBox="0 0 200 172" aria-hidden="true"><g fill="#D5DCE4" opacity=".95"><g><path d="M111.1 155.3L115.9 154.6L120.6 153.6L125.2 152.3L129.7 150.9L134.1 149.1L138.4 147.2L142.6 145.0L146.6 142.5L150.4 139.9L154.0 137.1L157.5 134.1L160.7 130.9L163.8 127.5L166.6 123.9L169.1 120.3L171.4 116.5L173.4 112.5L175.2 108.5L176.7 104.4L177.9 100.2L178.9 95.9L179.5 91.7L179.9 87.3L180.0 83.0L179.8 78.7L179.3 74.4L178.5 70.1L177.4 65.9L176.1 61.7L174.4 57.6L172.5 53.6L170.4 49.8L168.0 46.0L165.3 42.4L162.4 38.9L159.3 35.6L155.9 32.5L152.4 29.6L148.6 26.8L144.7 24.3" fill="none" stroke="#D5DCE4" stroke-width="1.3" stroke-linecap="round"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(109) scale(0.98)"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(41) scale(0.84)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(96) scale(0.94)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(28) scale(0.81)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(83) scale(0.91)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(15) scale(0.78)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(69) scale(0.87)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(1) scale(0.75)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(54) scale(0.83)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(-14) scale(0.72)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(39) scale(0.80)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(-29) scale(0.69)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(23) scale(0.76)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(-45) scale(0.66)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(8) scale(0.73)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(-60) scale(0.62)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-6) scale(0.69)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-74) scale(0.59)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-20) scale(0.65)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-88) scale(0.56)"/><path class="lf" style="--k:10" d="M0 0C-4 -4 -4.200 -11 0 -17C4.200 -11 4 -4 0 0z" transform="translate(144.7 24.3) rotate(-59) scale(.66)"/></g><g transform="translate(200 0) scale(-1 1)"><path d="M111.1 155.3L115.9 154.6L120.6 153.6L125.2 152.3L129.7 150.9L134.1 149.1L138.4 147.2L142.6 145.0L146.6 142.5L150.4 139.9L154.0 137.1L157.5 134.1L160.7 130.9L163.8 127.5L166.6 123.9L169.1 120.3L171.4 116.5L173.4 112.5L175.2 108.5L176.7 104.4L177.9 100.2L178.9 95.9L179.5 91.7L179.9 87.3L180.0 83.0L179.8 78.7L179.3 74.4L178.5 70.1L177.4 65.9L176.1 61.7L174.4 57.6L172.5 53.6L170.4 49.8L168.0 46.0L165.3 42.4L162.4 38.9L159.3 35.6L155.9 32.5L152.4 29.6L148.6 26.8L144.7 24.3" fill="none" stroke="#D5DCE4" stroke-width="1.3" stroke-linecap="round"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(109) scale(0.98)"/><path class="lf" style="--k:0" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(122.4 153.1) rotate(41) scale(0.84)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(96) scale(0.94)"/><path class="lf" style="--k:1" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(140.1 146.3) rotate(28) scale(0.81)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(83) scale(0.91)"/><path class="lf" style="--k:2" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(155.5 135.9) rotate(15) scale(0.78)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(69) scale(0.87)"/><path class="lf" style="--k:3" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(167.6 122.5) rotate(1) scale(0.75)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(54) scale(0.83)"/><path class="lf" style="--k:4" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(175.9 106.9) rotate(-14) scale(0.72)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(39) scale(0.80)"/><path class="lf" style="--k:5" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.7 89.9) rotate(-29) scale(0.69)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(23) scale(0.76)"/><path class="lf" style="--k:6" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(179.0 72.6) rotate(-45) scale(0.66)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(8) scale(0.73)"/><path class="lf" style="--k:7" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(173.7 56.0) rotate(-60) scale(0.62)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-6) scale(0.69)"/><path class="lf" style="--k:8" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(164.2 41.0) rotate(-74) scale(0.59)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-20) scale(0.65)"/><path class="lf" style="--k:9" d="M0 0C-4.600 -4.500 -4.800 -12 0 -19C4.800 -12 4.600 -4.500 0 0z" transform="translate(150.9 28.5) rotate(-88) scale(0.56)"/><path class="lf" style="--k:10" d="M0 0C-4 -4 -4.200 -11 0 -17C4.200 -11 4 -4 0 0z" transform="translate(144.7 24.3) rotate(-59) scale(.66)"/></g></g></svg><span class="in"><span class="scope" data-en="New Taipei">新北市</span><b data-en="Merit">優等</b><span class="name" data-en="Science Fair">科展 農業與食品</span><span class="yr">2023</span></span></li>
+      </ul>
+      <div class="cols one">
         <div>
           <h3>競賽與實作</h3>
           <ul class="wins">
             <li>
               <div class="medals">
-                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-honor"/></svg><small>複賽前 10</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.800 8.200l-2.300 5.300-5.300 2.300 2.300-5.300z"/></svg><small>複賽前 10</small></span>
               </div>
               <span class="win-title">法國巴黎人壽校園黑客松<span class="sub">第四屆 · 140 多隊取前 10 · 作品「導航星」 · 團隊成員 · 團隊的越獄偵測器以我們的專題 J-SentryBench 為基礎 · 複賽進行中</span></span>
               <span class="year">2026</span>
             </li>
             <li>
               <div class="medals">
-                <span class="medal silver"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-silver"/><text class="cjk" x="18" y="33.5" data-en="★">銀</text></svg><small>全國銀獎</small></span>
+                <span class="medal silver"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#medal-silver"/><text class="cjk" x="24" y="28.8" data-en="★">銀</text></svg><small>全國銀獎</small></span>
               </div>
               <span class="win-title">ESG 永續淨零提案競賽<span class="sub">「打造綠色校園！」全國大專組 · 二手書制度由學弟妹延續</span><span class="sub">和隊長同為負責人：推廣、拍攝剪輯宣傳影片，並在系上推動 · 已有同學登記並購買</span></span>
               <span class="year">2024</span>
             </li>
             <li>
               <div class="medals">
-                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-honor"/></svg><small>創始成員</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="2.500"/><path d="M12 8V4.500M2 12.500v3M22 12.500v3M9 12.500v1.500M15 12.500v1.500"/><circle cx="12" cy="3.500" r="1"/></svg><small>創始成員</small></span>
               </div>
               <span class="win-title">FRC 機器人校隊 Team 8725<span class="sub">共同成立第一屆 FIRST Robotics Competition 校隊，負責架設隊伍網站 · 參加 2022 New Taipei City × Hon Hai 區域賽，與隊長負責和他隊交流戰略、收集情報 · 畢業後每年回校和學弟妹交流，校隊 2026 年獲兩座土耳其區域賽冠軍</span></span>
               <span class="year">2021–2022</span>
             </li>
             <li>
               <div class="medals">
-                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-honor"/></svg><small>決賽前 10</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l8.500 4.700v9.600L12 21.500l-8.500-4.700V7.200z"/><path d="M3.500 7.200L12 12l8.500-4.800M12 12v9.500"/></svg><small>決賽前 10</small></span>
               </div>
               <span class="win-title">【和順領航】輔大創新創業競賽<span class="sub">第一屆 · 作品「桌迷」</span></span>
               <span class="year">2026</span>
             </li>
             <li>
               <div class="medals">
-                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-honor"/></svg><small>複賽</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500c0-2-3-3.500-3-7.500a6 6 0 0 1 12 0c0 4-3 5.500-3 7.500z"/><path d="M9.500 21h5"/></svg><small>複賽</small></span>
               </div>
               <span class="win-title">新竹縣「青春靚點子」全國學生創業挑戰賽<span class="sub">61 隊取前 28 強 · 作品「桌迷」</span></span>
               <span class="year">2026</span>
             </li>
             <li>
               <div class="medals">
-                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-honor"/></svg><small>複賽</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.500-3 8.300-7 10-4-1.700-7-5.500-7-10V6z"/><circle cx="12" cy="10.500" r="1.800"/><path d="M12 12.300v3.200"/></svg><small>複賽</small></span>
               </div>
               <span class="win-title">IMP 2026 振鋒 AI 數位信任專題研創獎<span class="sub">入圍複賽 · 作品「桌迷」</span></span>
               <span class="year">2026</span>
             </li>
             <li>
               <div class="medals">
-                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-honor"/></svg><small>專題</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V6.300a1.400 1.400 0 0 1 2.800 0V4.500a1.400 1.400 0 0 1 2.800 0v1.800a1.400 1.400 0 0 1 2.800 0v1.900a1.400 1.400 0 0 1 2.800 0v6.300c0 4-2.300 6.700-6 6.700-2.700 0-4.300-1.200-5.600-3.400l-2.700-4.500c-.900-1.700 1.200-3 2.400-1.600z"/><path d="M10.800 6.300V11M13.600 6.300V11M16.400 8.200V11"/></svg><small>專題</small></span>
               </div>
               <span class="win-title">Teachable Machine 手勢辨識控制模擬家電<span class="sub">自主學習專題 · 姿勢模型匯出 TensorFlow.js · 用 Scratch 串接 Arduino 控制燈、風扇、電視</span></span>
               <span class="year">2025</span>
             </li>
             <li>
               <div class="medals">
-                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-honor"/></svg><small>專題</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 4h2.700l2.300 11h10.700l2-8H5.900"/><circle cx="9" cy="19" r="1.500"/><circle cx="16.500" cy="19" r="1.500"/></svg><small>專題</small></span>
               </div>
               <span class="win-title">Teachable Machine 模擬無人商店結帳<span class="sub">商品影像辨識結帳 · 三人團隊 · 謝佳燁老師指導</span></span>
               <span class="year">2025</span>
             </li>
             <li>
               <div class="medals">
-                <span class="medal gold"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-gold"/><text x="18" y="33.5">1</text></svg><small>新北冠軍</small></span>
-                <span class="medal silver"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-silver"/><text x="18" y="33.5">2</text></svg><small>全國亞軍</small></span>
+                <span class="medal gold"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#medal-gold"/><text x="24" y="30.4">1</text></svg><small>新北冠軍</small></span>
+                <span class="medal silver"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#medal-silver"/><text x="24" y="30.4">2</text></svg><small>全國亞軍</small></span>
               </div>
               <span class="win-title">PowerTech 全國青少年科技創作競賽<span class="sub">負責 Arduino 程式與配線：紅外線循跡、超音波避障 · 擔任夾罐車操作手 · 新北賽造型創意第一等第</span></span>
               <span class="year">2022</span>
@@ -909,37 +970,37 @@ nav.top ul.ind::after { opacity: 1; }
             <ul class="wins">
             <li>
               <div class="medals">
-                <span class="medal gold"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-gold"/><text class="cjk" x="18" y="33.5" data-en="★">優</text></svg><small>優等</small></span>
+                <span class="medal silver"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#medal-silver"/><text class="cjk" x="24" y="28.8" data-en="★">優</text></svg><small>優等</small></span>
               </div>
               <span class="win-title">新北市科展<span class="sub">農業與食品學科 · 研究麵團發酵，自製體積量測工具，用縮時攝影記錄數據</span></span>
               <span class="year">2023</span>
             </li>
             <li>
               <div class="medals">
-                <span class="medal bronze"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-bronze"/><text x="18" y="33.5">3</text></svg><small>新北季軍</small></span>
-                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-honor"/></svg><small>全國優等</small></span>
+                <span class="medal bronze"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#medal-bronze"/><text x="24" y="30.4">3</text></svg><small>新北季軍</small></span>
+                <span class="medal silver"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#medal-silver"/><text class="cjk" x="24" y="28.8" data-en="★">優</text></svg><small>全國優等</small></span>
               </div>
               <span class="win-title">PowerTech 全國青少年科技創作競賽</span>
               <span class="year">2021</span>
             </li>
             <li>
               <div class="medals">
-                <span class="medal gold"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-gold"/><text x="18" y="33.5">1</text></svg><small>新北冠軍</small></span>
-                <span class="medal bronze"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-bronze"/><text x="18" y="33.5">3</text></svg><small>全國季軍</small></span>
+                <span class="medal gold"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#medal-gold"/><text x="24" y="30.4">1</text></svg><small>新北冠軍</small></span>
+                <span class="medal bronze"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#medal-bronze"/><text x="24" y="30.4">3</text></svg><small>全國季軍</small></span>
               </div>
               <span class="win-title">全國貓咪盃<span class="sub">硬體組</span></span>
               <span class="year">2021</span>
             </li>
             <li>
               <div class="medals">
-                <span class="badge-flag"><small>參賽</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.500h9M6 20.500v-4h5v4M8.500 16.500L6.500 9.500 14 5.500l4 3.500"/><circle cx="6.500" cy="8.500" r="1.800"/><path d="M16 11.500l2-2.500 3 1.500M18 9l1-3"/></svg><small>參賽</small></span>
               </div>
               <span class="win-title">MakeX 世界機器人挑戰賽<span class="sub">台北、高雄、雲林積分賽</span></span>
               <span class="year">2021</span>
             </li>
             <li>
               <div class="medals">
-                <span class="badge-flag"><svg viewBox="0 0 36 44" aria-hidden="true"><use href="#medal-honor"/></svg><small>專題</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="15.500" r="4"/><circle cx="18" cy="15.500" r="4"/><path d="M6 15.500l3.300-7h5.900l2.800 7M9.300 8.500l2.700 7H6M12 15.500l3.200-7M15 5.500h2.300M8 7h2.600"/></svg><small>專題</small></span>
               </div>
               <span class="win-title">Arduino 腳踏車煞車燈與簡報遙控器<span class="sub">高一自主學習 · 三軸加速度計＋LED 點矩陣 · 紅外線遙控</span></span>
               <span class="year">2021</span>
@@ -947,7 +1008,7 @@ nav.top ul.ind::after { opacity: 1; }
             </ul>
           </details>
         </div>
-        <div style="display:grid; gap:28px; align-content:start">
+        <div class="skills">
           <div>
             <h3>證照</h3>
             <div class="certs">
@@ -960,7 +1021,16 @@ nav.top ul.ind::after { opacity: 1; }
                 <div><b>Jamf Certified Associate</b><span>Jamf Pro · Apple 裝置管理 · 50 分得 48 分</span></div>
               </div>
             </div>
-            <h3 class="h3-gap">修課與技能</h3>
+            <h3 class="h3-gap">資訊年會</h3>
+            <div class="events">
+              <span class="ev">HITCON <span>2025 · 2026</span></span>
+              <span class="ev">CYBERSEC <span>2025 · 2026</span></span>
+              <span class="ev">SITCON <span>2022 · 2025</span></span>
+              <span class="ev">COSCUP <span>2023</span></span>
+            </div>
+          </div>
+          <div>
+            <h3>修課與技能</h3>
             <div class="certs">
               <div class="cert wide">
                 <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/></svg></span>
@@ -979,15 +1049,6 @@ nav.top ul.ind::after { opacity: 1; }
             </div>
             <div class="langs"><i>Python</i><i>MATLAB</i><i>C++</i><i>Java</i><i>Linux</i><i>Git</i><i>Google Colab</i><i>Teachable Machine</i></div>
           </div>
-          <div>
-            <h3>資訊年會</h3>
-            <div class="events">
-              <span class="ev">HITCON <span>2025 · 2026</span></span>
-              <span class="ev">CYBERSEC <span>2025 · 2026</span></span>
-              <span class="ev">SITCON <span>2022 · 2025</span></span>
-              <span class="ev">COSCUP <span>2023</span></span>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -996,29 +1057,13 @@ nav.top ul.ind::after { opacity: 1; }
   <section id="leadership">
     <div class="wrap">
       <div class="sec-head"><h2><span class="no">03</span>學業與校園<span class="en">Academics &amp; Campus</span></h2><p class="hint">成績、系學會與校園服務</p></div>
-      <div class="cols">
+      <div class="cols campus">
         <div>
           <h3>學業表現</h3>
           <ul class="list">
-            <li class="grades"><div><span class="hon lead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L1 8.5 12 14l9-4.5V16h2V8.5z"/><path d="M5.5 12.3v4.2c0 1.9 2.9 3.5 6.5 3.5s6.5-1.6 6.5-3.5v-4.2L12 15.6z"/></svg>學業成績 GPA 3.81 / 4.0</span><span class="sub trend">最近一學期 <strong>4.00</strong> · 系排 2/60 · 大一上到大二下依序第 4、9、7、2 名</span><details class="courses"><summary>90 分以上的專業課 · 11 門</summary><dl><dt>資安</dt><dd><span>網路安全<em>99</em></span><span>Apple 裝置資訊安全暨實務演練<em>97</em></span><span>智慧資安講座<em>90</em></span></dd><dt>AI</dt><dd><span>人工智慧概論<em>91</em></span></dd><dt>系統與軟體</dt><dd><span>雲端應用平台概論<em>100</em></span><span>程式設計（一）<em>98</em></span><span>作業系統<em>96</em></span><span>軟體工程概論<em>94</em></span><span>計算機概論<em>94</em></span><span>程式設計（二）<em>92</em></span><span>物聯網概論<em>91</em></span></dd></dl></details><span class="sub">其他相關修課：資料結構 · 演算法 · 資料庫系統 · 安全程式設計技術</span></div><span class="r">113–114</span></li>
+            <li class="grades"><div><span class="hon lead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L1 8.5 12 14l9-4.5V16h2V8.5z"/><path d="M5.5 12.3v4.2c0 1.9 2.9 3.5 6.5 3.5s6.5-1.6 6.5-3.5v-4.2L12 15.6z"/></svg>學業成績 GPA 3.81 / 4.0</span><span class="sub trend">最近一學期 <strong>4.00</strong> · 系排 2/60 · 大一上到大二下依序第 4、9、7、2 名</span><details class="courses" open><summary>90 分以上的專業課 · 11 門</summary><dl><dt>資安</dt><dd><span>網路安全<em>99</em></span><span>Apple 裝置資訊安全暨實務演練<em>97</em></span><span>智慧資安講座<em>90</em></span></dd><dt>AI</dt><dd><span>人工智慧概論<em>91</em></span></dd><dt>系統與軟體</dt><dd><span>雲端應用平台概論<em>100</em></span><span>程式設計（一）<em>98</em></span><span>作業系統<em>96</em></span><span>軟體工程概論<em>94</em></span><span>計算機概論<em>94</em></span><span>程式設計（二）<em>92</em></span><span>物聯網概論<em>91</em></span></dd></dl></details><span class="sub">其他相關修課：資料結構 · 演算法 · 資料庫系統 · 安全程式設計技術</span></div><span class="r">113–114</span></li>
             <li><span class="hon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm-3.5 12.6L7 22l5-2.5 5 2.5-1.5-7.4A7.9 7.9 0 0 1 12 15.5a7.9 7.9 0 0 1-3.5-.9z"/></svg>書卷獎</span><span class="r gold">系排二 · 114-2</span></li>
             <li><span class="hon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm-3.5 12.6L7 22l5-2.5 5 2.5-1.5-7.4A7.9 7.9 0 0 1 12 15.5a7.9 7.9 0 0 1-3.5-.9z"/></svg>小功 2 支、嘉獎 6 支<span class="sub">大學期間 · 擔任班代、副班代與系學會副會長</span></span><span class="r">113–114 學年度</span></li>
-          </ul>
-          <h3 style="margin-top:28px">幹部與服務</h3>
-          <ul class="list">
-            <li><span class="hon lead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l8.5 3.2v6.1c0 5.3-3.6 9.9-8.5 11.7-4.9-1.8-8.5-6.4-8.5-11.7V4.7z"/><path fill="var(--bg)" d="M12 6.2l1.5 3.1 3.4.5-2.5 2.4.6 3.4-3-1.6-3 1.6.6-3.4-2.5-2.4 3.4-.5z"/></svg>系學會副會長<span class="tag-en">Vice President</span><span class="sub">負責與其他系洽談合辦活動，敲定聯合制服趴 · 代表系上出席理工學院學生代表會</span><span class="sub">代表系學會報告社團評鑑，獲 114 學年度優等</span><span class="sub">和幹部成立並舉辦讀書會、合辦耶誕交換禮物 · 主持系上萬聖趴</span><span class="sub">為新生茶會申請到華碩 × Dcard 贊助</span></span><span class="r">2025–2026</span></li>
-            <li><span>資通訊安全實務 課程助教<span class="tag-en">TA</span></span><span class="r">115-1</span></li>
-            <li><span>醫資安之夜 和會長主責籌辦並共同主持<span class="sub">與醫資系合辦 · 大稻埕遊艇 · 40 人</span></span><span class="r">2026</span></li>
-            <li><span>復活節找彩蛋 總召<span class="sub">發想活動，把各系介紹卡藏進新落成的理工大樓，讓同學邊找邊認識各系 · 理工學院學生代表會主辦</span></span><span class="r">2026</span></li>
-            <li><span>HITCON 台灣駭客年會 系上攤位工作人員<span class="sub">代表系上擺攤 · 主辦單位頒發系上感謝狀</span></span><span class="r">2025 · 2026</span></li>
-            <li><span>理工學院學生代表會 幹部（系代表）<span class="sub">獲理工學院院長感謝狀</span></span><span class="r">2026</span></li>
-            <li><span>竹友會第 30 屆幹部（家長）<span class="sub">帶領第一家的學弟妹</span></span><span class="r"></span></li>
-            <li><span>輔大開箱日 系上攤位<span class="sub">向來訪高中生介紹本系</span></span><span class="r">2026</span></li>
-            <li><span>四院聯合韻獎 活動組工作人員<span class="sub">理工、外語、民生、織品四院合辦</span></span><span class="r">2026</span></li>
-            <li><span>耶誕舞會 跨系聯繫、活動組<span class="sub">五系合辦 · 負責復古遊戲機</span></span><span class="r">2025</span></li>
-            <li><span>ASUS × Dcard 第 3 屆校園特派員<span class="sub">參訪華碩與 Dcard 總部，並與 Dcard 創作者交流</span></span><span class="r">2025</span></li>
-            <li><span>教育部資安實務專題講座 活動工作人員<span class="sub">先進資通安全實務人才培育計畫</span></span><span class="r">2024</span></li>
-            <li><span>班代、副班代</span><span class="r">2024–2025</span></li>
           </ul>
           <details class="more">
             <summary>培訓營、社團與迎新 · 11 項</summary>
@@ -1036,8 +1081,6 @@ nav.top ul.ind::after { opacity: 1; }
             <li><span>創新創業社 · 基層文化服務社 · 柔道社</span><span class="r"></span></li>
             </ul>
           </details>
-        </div>
-        <div>
           <details class="more">
             <summary>高中經歷 · 8 項</summary>
             <ul class="list">
@@ -1049,6 +1092,29 @@ nav.top ul.ind::after { opacity: 1; }
             <li><span>畢業光碟負責人</span><span class="r"></span></li>
             <li><span>探究與實作 · 音樂 · 美術小老師</span><span class="r"></span></li>
             <li><span>高中熱音社 · 國中攝影社</span><span class="r"></span></li>
+            </ul>
+          </details>
+        </div>
+        <div>
+          <h3>幹部與服務</h3>
+          <ul class="list">
+            <li><span class="hon lead"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l8.5 3.2v6.1c0 5.3-3.6 9.9-8.5 11.7-4.9-1.8-8.5-6.4-8.5-11.7V4.7z"/><path fill="var(--bg)" d="M12 6.2l1.5 3.1 3.4.5-2.5 2.4.6 3.4-3-1.6-3 1.6.6-3.4-2.5-2.4 3.4-.5z"/></svg>系學會副會長<span class="tag-en">Vice President</span><span class="sub">負責與其他系洽談合辦活動，敲定聯合制服趴 · 代表系上出席理工學院學生代表會</span><span class="sub">代表系學會報告社團評鑑，獲 114 學年度優等</span><span class="sub">和幹部成立並舉辦讀書會、合辦耶誕交換禮物 · 主持系上萬聖趴</span><span class="sub">為新生茶會申請到華碩 × Dcard 贊助</span></span><span class="r">2025–2026</span></li>
+            <li><span>資通訊安全實務 課程助教<span class="tag-en">TA</span></span><span class="r">115-1</span></li>
+            <li><span>理工學院學生代表會 幹部（系代表）<span class="sub">獲理工學院院長感謝狀</span></span><span class="r">2026</span></li>
+            <li><span>ASUS × Dcard 第 3 屆校園特派員<span class="sub">參訪華碩與 Dcard 總部，並與 Dcard 創作者交流</span></span><span class="r">2025</span></li>
+            <li><span>教育部資安實務專題講座 活動工作人員<span class="sub">先進資通安全實務人才培育計畫</span></span><span class="r">2024</span></li>
+            <li><span>醫資安之夜 和會長主責籌辦並共同主持<span class="sub">與醫資系合辦 · 大稻埕遊艇 · 40 人</span></span><span class="r">2026</span></li>
+            <li><span>HITCON 台灣駭客年會 系上攤位工作人員<span class="sub">代表系上擺攤 · 主辦單位頒發系上感謝狀</span></span><span class="r">2025 · 2026</span></li>
+          </ul>
+          <details class="more">
+            <summary data-en="More roles &amp; events · 6">其他幹部與活動 · 6 項</summary>
+            <ul class="list">
+            <li><span>復活節找彩蛋 總召<span class="sub">發想活動，把各系介紹卡藏進新落成的理工大樓，讓同學邊找邊認識各系 · 理工學院學生代表會主辦</span></span><span class="r">2026</span></li>
+            <li><span>竹友會第 30 屆幹部（家長）<span class="sub">帶領第一家的學弟妹</span></span><span class="r"></span></li>
+            <li><span>輔大開箱日 系上攤位<span class="sub">向來訪高中生介紹本系</span></span><span class="r">2026</span></li>
+            <li><span>四院聯合韻獎 活動組工作人員<span class="sub">理工、外語、民生、織品四院合辦</span></span><span class="r">2026</span></li>
+            <li><span>耶誕舞會 跨系聯繫、活動組<span class="sub">五系合辦 · 負責復古遊戲機</span></span><span class="r">2025</span></li>
+            <li><span>班代、副班代</span><span class="r">2024–2025</span></li>
             </ul>
           </details>
         </div>
@@ -1157,7 +1223,7 @@ nav.top ul.ind::after { opacity: 1; }
 <footer>
   <div class="wrap">
     <span>Always curious. Always creating.</span>
-    <span id="updated" data-date="2026-12-27">最後更新 2026.12.27</span>
+    <span id="updated" data-date="2026-12-28">最後更新 2026.12.27</span>
   </div>
 </footer>
 
@@ -1971,6 +2037,102 @@ var Explainer = (function () {
   const langWatch = new MutationObserver(() => { if (was === isEn()) return; was = isEn(); shown = -1; words(); paint(); });
   langWatch.observe(root, { attributes: true, attributeFilter: ['data-lang'] });
   words();
+})();
+</script>
+
+<script>
+// Hidden-state field (2026-12-28). The dots behind the hero stand for a model's hidden states. A prompt crosses
+// them as a point of light, reaches the portrait, sends a ripple through the dots and travels on. Decoration only;
+// what the research does is explained in the research section.
+(function () {
+  var hero = document.getElementById('top'), cv = document.getElementById('field'), av = hero && hero.querySelector('.avatar');
+  if (!cv || !av || !cv.getContext) return;
+  var g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ACC = [142, 164, 255], BASE = [104, 116, 150];
+  var W = 0, H = 0, P = 22, G = { x: 0, y: 0, r: 0 }, tx = 0, dots = [], rip = [], mouse = null, raf = 0, last = 0, clock = 0, run = -1, hit = false, seen = true;
+  var CYCLE = 6.4, TRAVEL = 2.6;
+  function size() {
+    var b = hero.getBoundingClientRect(), c = av.querySelector('.av-clip').getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+    W = b.width; H = b.height; P = W < 761 ? 18 : 22;
+    cv.width = Math.round(W * d); cv.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
+    G = { x: c.left - b.left + c.width / 2, y: c.top - b.top + c.height / 2, r: c.width / 2 };
+    var h = hero.querySelector('h1').parentNode.getBoundingClientRect(); tx = W < 761 ? W : Math.min(h.right - b.left, G.x - G.r - 30);
+    dots = [];
+    for (var y = (H % P) / 2; y < H; y += P) for (var x = (W % P) / 2; x < W; x += P) {
+      var dx = x - G.x, dy = y - G.y, dg = Math.sqrt(dx * dx + dy * dy);
+      if (dg < G.r + 8) continue;
+      // quieter behind the words, and fading out at the top and bottom edges
+      var quiet = W < 761 ? .3 : .3 + .7 * Math.min(1, Math.max(0, (x - tx * .55) / (tx * .5)));
+      dots.push({ x: x, y: y, d: dg, q: quiet * Math.min(1, y / 70, (H - y) / 90) });
+    }
+  }
+  function mix(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  function draw(t) {
+    var u = t % CYCLE, k = Math.min(1, u / TRAVEL), e = k * k * (3 - 2 * k);
+    var x0 = -60, xh = G.x - G.r - 4, lx = x0 + (xh - x0) * e, ly = G.y + Math.sin(lx / 90) * 26 * (1 - e), col = ACC, on = true;
+    if (u > TRAVEL) {
+      var o = (u - TRAVEL - .35) / 1.1; on = o > 0 && o < 1; lx = G.x + G.r + 4 + (W - G.x - G.r + 60) * Math.max(0, o); ly = G.y;
+    }
+    g.clearRect(0, 0, W, H);
+    for (var i = 0; i < dots.length; i++) {
+      var p = dots[i], c = BASE, n = Math.sin(p.x * .013 + t * .55) + Math.sin(p.y * .021 - t * .4) + Math.sin((p.x + p.y) * .009 + t * .3);
+      var a = .34 + .2 * n / 3 + (n > 1.3 ? (n - 1.3) * .3 : 0), r = 1.3 + Math.max(0, n) * .22, ox = 0, oy = 0;
+      if (on) {
+        var dx = p.x - lx, dy = p.y - ly, wake = dx < 0 ? 190 : 46, z = Math.exp(-(dx * dx) / (wake * wake) - (dy * dy) / 5200);
+        if (z > .02) { c = mix(c, col, Math.min(1, z * 1.7)); a += z * .85; r += z * 2.4; }
+      }
+      for (var j = 0; j < rip.length; j++) {
+        var q = rip[j], ex = p.x - q.x, ey = p.y - q.y, dd = Math.sqrt(ex * ex + ey * ey) || 1, f = (dd - q.r0 - q.t * 430) / 48, w = Math.exp(-f * f) * q.s * Math.max(0, 1 - q.t / 1.9);
+        if (w > .02) { c = mix(c, q.c, Math.min(1, w * 1.6)); a += w * .95; r += w * 2.8; ox += ex / dd * w * 9; oy += ey / dd * w * 9; }
+      }
+      if (mouse) {
+        var mx = p.x - mouse.x, my = p.y - mouse.y, m = Math.exp(-(mx * mx + my * my) / 7000);
+        if (m > .02) { c = mix(c, ACC, m); a += m * .5; r += m * 1.1; }
+      }
+      a *= p.q; if (a < .02) continue;
+      g.fillStyle = 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + Math.min(1, a).toFixed(2) + ')';
+      g.beginPath(); g.arc(p.x + ox, p.y + oy, r, 0, 6.3); g.fill();
+    }
+    if (on) {
+      var la = lx < tx * .8 ? .55 : 1;
+      var gr = g.createRadialGradient(lx, ly, 0, lx, ly, 26);
+      gr.addColorStop(0, 'rgba(' + col + ',' + .55 * la + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(lx, ly, 26, 0, 6.3); g.fill();
+      g.fillStyle = 'rgba(244,246,255,' + la + ')'; g.beginPath(); g.arc(lx, ly, 3.6, 0, 6.3); g.fill();
+    }
+  }
+  function frame(now) {
+    raf = 0; if (!seen || document.hidden) return;
+    var dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
+    var n = Math.floor(clock / CYCLE), u = clock % CYCLE;
+    if (n !== run) { run = n; hit = false; }
+    if (!hit && u >= TRAVEL) { hit = true; av.classList.add('lit'); rip.push({ x: G.x, y: G.y, r0: G.r, t: 0, c: ACC, s: 1 }); }
+    if (hit && u >= TRAVEL + 1) av.classList.remove('lit');
+    rip.forEach(function (q) { q.t += dt; }); rip = rip.filter(function (q) { return q.t < 1.9; });
+    draw(clock); raf = requestAnimationFrame(frame);
+  }
+  function go() { if (!raf && !still && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  size();
+  if (still) { rip = [{ x: G.x, y: G.y, r0: G.r, t: .35, c: ACC, s: 1 }]; draw(TRAVEL + .4); }
+  if (window.ResizeObserver) new ResizeObserver(function () { size(); if (still) draw(TRAVEL + .4); }).observe(hero);
+  if (still) return;
+  hero.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; var b = hero.getBoundingClientRect(); mouse = { x: e.clientX - b.left, y: e.clientY - b.top }; });
+  hero.addEventListener('pointerleave', function () { mouse = null; });
+  hero.addEventListener('click', function (e) { if (e.target.closest('a, button')) return; var b = hero.getBoundingClientRect(); if (rip.length < 5) rip.push({ x: e.clientX - b.left, y: e.clientY - b.top, r0: 0, t: 0, c: ACC, s: .9 }); });
+  if (window.IntersectionObserver) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; go(); }).observe(hero);
+  document.addEventListener('visibilitychange', go);
+  go();
+  // Awards wall: the laurels fill in leaf by leaf, once
+  var wall = document.querySelector('.wall');
+  if (wall && window.IntersectionObserver) { var wo = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { wo.disconnect(); wall.classList.add('go'); } }, { threshold: .15 }); wo.observe(wall); }
+  // Border beam: once after the flow has drawn itself, and again when the mouse comes back
+  var flow = document.querySelector('.flow');
+  if (!flow || !window.IntersectionObserver) return;
+  function beam() { flow.classList.add('beam'); }
+  flow.addEventListener('animationend', function (e) { if (e.animationName === 'beam') flow.classList.remove('beam'); });
+  flow.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') beam(); });
+  var once = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { once.disconnect(); setTimeout(beam, 700); } }, { threshold: .4 });
+  once.observe(flow);
 })();
 </script>
 
