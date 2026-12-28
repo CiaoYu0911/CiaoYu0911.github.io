@@ -694,9 +694,6 @@ header.hero::before { content: none; }
 .medal small, .badge-flag small { letter-spacing: .02em; }
 .m-shine { left: calc(50% - 22px); top: 3px; width: 44px; height: 44px; }
 @media (min-width: 761px) { #tech ul.wins li { grid-template-columns: 110px minmax(0, 1fr) auto; } }
-/* finals and projects: the same line icon in a rounded tile as the rest of the site */
-.win-ic { gap: 8px; }
-.win-ic svg { width: 40px; height: 40px; padding: 9px; border: 0; border-radius: 10px; background: var(--accent-soft); stroke-width: 1.8; }
 /* awards wall: festival laurels, the placing in the middle */
 .wall { list-style: none; margin: 0 0 56px; padding: 8px 0 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
 .wall li { position: relative; display: grid; place-items: center; text-align: center; }
@@ -711,7 +708,7 @@ header.hero::before { content: none; }
 .wall .lf { transform-box: fill-box; transform-origin: 50% 100%; }
 .js .wall .lf { opacity: 0; transition: opacity .5s ease-out; transition-delay: calc(var(--k) * 45ms + var(--n) * 90ms); }
 .js .wall.go .lf { opacity: 1; }
-@media (max-width: 900px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 12px; } }
+@media (max-width: 1100px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 12px; } }
 @media (max-width: 560px) { .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 40px; } }
 </style>
 </head>
@@ -902,7 +899,7 @@ header.hero::before { content: none; }
           <ul class="wins">
             <li>
               <div class="medals">
-                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.800 8.200l-2.300 5.300-5.300 2.300 2.300-5.300z"/></svg><small>複賽前 10</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-5h5v5M9.500 20V9h5v11M15 20v-8h5v8M3 20h18"/><path d="M12 3v3"/></svg><small>複賽前 10</small></span>
               </div>
               <span class="win-title">法國巴黎人壽校園黑客松<span class="sub">第四屆 · 140 多隊取前 10 · 作品「導航星」 · 團隊成員 · 團隊的越獄偵測器以我們的專題 J-SentryBench 為基礎 · 複賽進行中</span></span>
               <span class="year">2026</span>
@@ -916,42 +913,42 @@ header.hero::before { content: none; }
             </li>
             <li>
               <div class="medals">
-                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="2.500"/><path d="M12 8V4.500M2 12.500v3M22 12.500v3M9 12.500v1.500M15 12.500v1.500"/><circle cx="12" cy="3.500" r="1"/></svg><small>創始成員</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h12l-3 4 3 4H6"/></svg><small>創始成員</small></span>
               </div>
               <span class="win-title">FRC 機器人校隊 Team 8725<span class="sub">共同成立第一屆 FIRST Robotics Competition 校隊，負責架設隊伍網站 · 參加 2022 New Taipei City × Hon Hai 區域賽，與隊長負責和他隊交流戰略、收集情報 · 畢業後每年回校和學弟妹交流，校隊 2026 年獲兩座土耳其區域賽冠軍</span></span>
               <span class="year">2021–2022</span>
             </li>
             <li>
               <div class="medals">
-                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l8.500 4.700v9.600L12 21.500l-8.500-4.700V7.200z"/><path d="M3.500 7.200L12 12l8.500-4.800M12 12v9.500"/></svg><small>決賽前 10</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-5h5v5M9.500 20V9h5v11M15 20v-8h5v8M3 20h18"/><path d="M12 3v3"/></svg><small>決賽前 10</small></span>
               </div>
               <span class="win-title">【和順領航】輔大創新創業競賽<span class="sub">第一屆 · 作品「桌迷」</span></span>
               <span class="year">2026</span>
             </li>
             <li>
               <div class="medals">
-                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500c0-2-3-3.500-3-7.500a6 6 0 0 1 12 0c0 4-3 5.500-3 7.500z"/><path d="M9.500 21h5"/></svg><small>複賽</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-5h5v5M9.500 20V9h5v11M15 20v-8h5v8M3 20h18"/><path d="M12 3v3"/></svg><small>複賽</small></span>
               </div>
               <span class="win-title">新竹縣「青春靚點子」全國學生創業挑戰賽<span class="sub">61 隊取前 28 強 · 作品「桌迷」</span></span>
               <span class="year">2026</span>
             </li>
             <li>
               <div class="medals">
-                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.500-3 8.300-7 10-4-1.700-7-5.500-7-10V6z"/><circle cx="12" cy="10.500" r="1.800"/><path d="M12 12.300v3.200"/></svg><small>複賽</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-5h5v5M9.500 20V9h5v11M15 20v-8h5v8M3 20h18"/><path d="M12 3v3"/></svg><small>複賽</small></span>
               </div>
               <span class="win-title">IMP 2026 振鋒 AI 數位信任專題研創獎<span class="sub">入圍複賽 · 作品「桌迷」</span></span>
               <span class="year">2026</span>
             </li>
             <li>
               <div class="medals">
-                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V6.300a1.400 1.400 0 0 1 2.800 0V4.500a1.400 1.400 0 0 1 2.800 0v1.800a1.400 1.400 0 0 1 2.800 0v1.900a1.400 1.400 0 0 1 2.800 0v6.300c0 4-2.300 6.700-6 6.700-2.700 0-4.300-1.200-5.600-3.400l-2.700-4.500c-.900-1.700 1.200-3 2.400-1.600z"/><path d="M10.800 6.300V11M13.600 6.300V11M16.400 8.200V11"/></svg><small>專題</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><small>專題</small></span>
               </div>
               <span class="win-title">Teachable Machine 手勢辨識控制模擬家電<span class="sub">自主學習專題 · 姿勢模型匯出 TensorFlow.js · 用 Scratch 串接 Arduino 控制燈、風扇、電視</span></span>
               <span class="year">2025</span>
             </li>
             <li>
               <div class="medals">
-                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 4h2.700l2.300 11h10.700l2-8H5.900"/><circle cx="9" cy="19" r="1.500"/><circle cx="16.500" cy="19" r="1.500"/></svg><small>專題</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><small>專題</small></span>
               </div>
               <span class="win-title">Teachable Machine 模擬無人商店結帳<span class="sub">商品影像辨識結帳 · 三人團隊 · 謝佳燁老師指導</span></span>
               <span class="year">2025</span>
@@ -993,14 +990,14 @@ header.hero::before { content: none; }
             </li>
             <li>
               <div class="medals">
-                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.500h9M6 20.500v-4h5v4M8.500 16.500L6.500 9.500 14 5.500l4 3.500"/><circle cx="6.500" cy="8.500" r="1.800"/><path d="M16 11.500l2-2.500 3 1.500M18 9l1-3"/></svg><small>參賽</small></span>
+                <span class="badge-flag"><small>參賽</small></span>
               </div>
               <span class="win-title">MakeX 世界機器人挑戰賽<span class="sub">台北、高雄、雲林積分賽</span></span>
               <span class="year">2021</span>
             </li>
             <li>
               <div class="medals">
-                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="15.500" r="4"/><circle cx="18" cy="15.500" r="4"/><path d="M6 15.500l3.300-7h5.900l2.800 7M9.300 8.500l2.700 7H6M12 15.500l3.200-7M15 5.500h2.300M8 7h2.600"/></svg><small>專題</small></span>
+                <span class="win-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></svg><small>專題</small></span>
               </div>
               <span class="win-title">Arduino 腳踏車煞車燈與簡報遙控器<span class="sub">高一自主學習 · 三軸加速度計＋LED 點矩陣 · 紅外線遙控</span></span>
               <span class="year">2021</span>
