@@ -484,7 +484,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wr
   --bg: #0c0e11; --surface: #13161a; --line: #262b32; --line2: #323842;
   --ink: #ebe8e2; --muted: #a2a7ae;
   --accent: #8EA4FF; --accent-soft: color-mix(in srgb, var(--accent) 16%, #0c0e11);
-  --ok: #6fd3a8; --ok-soft: color-mix(in srgb, #6fd3a8 14%, #0c0e11);
+  --ok: #45B07A; --ok-soft: color-mix(in srgb, #45B07A 14%, #0c0e11);
   --gold: #ffd166; --gold-soft: color-mix(in srgb, #ffd166 14%, #0c0e11);
 }
 /* the avatar keeps the original lavender, same as the global accent */
@@ -770,8 +770,24 @@ ul.list.ol li:hover { border-color: var(--line2); }
 .win-ic svg use { stroke: none; }
 .win-ic svg g { fill: none; stroke: url(#mt-ti); stroke-width: 1.7; }
 /* the ongoing capstone gets its own colour: green is published, lavender is under review, blue is in progress */
-.pub:not(.is-ok):not(.is-wait)::before { background: #4A90D9; }
-.pub:not(.is-ok):not(.is-wait) .pub-ic { background: color-mix(in srgb, #4A90D9 14%, #0c0e11); color: #4A90D9; }
+.pub.is-on::before { background: var(--on); }
+.pub.is-on .pub-ic, .pill.on { background: color-mix(in srgb, var(--on) 14%, #0c0e11); color: var(--on); }
+.pill.on { border-color: transparent; font-weight: 500; }
+.pill.on::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
+/* research: the project first, its outputs hang below it on a line, other work stands apart */
+.pubs { --on: #F0A35E; gap: 16px; }
+.pub-kind { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.pubs > .pub-kind { margin-top: 16px; }
+.outs { position: relative; display: grid; gap: 12px; margin: 0; padding: 0 0 0 40px; }
+.outs::before { content: ""; position: absolute; left: 20px; top: -16px; bottom: 0; width: 2px; background: var(--on); }
+.outs > .out { position: relative; }
+.outs > .out::before { content: ""; position: absolute; left: -20px; top: 46px; width: 20px; height: 2px; background: var(--on); }
+.outs > .out::after { content: ""; position: absolute; left: -24px; top: 42px; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px var(--bg); }
+.outs > .out:last-child > .cut { position: absolute; left: -21px; top: 48px; bottom: -1px; width: 4px; background: var(--bg); }
+.pub .lead { margin: 8px 0 0; font-size: 16px; line-height: 1.7; color: var(--ink); }
+.pub details.more { margin-top: 8px; }
+.pub details.more .authors { margin: 0 0 4px; }
+@media (max-width: 760px) { .outs { padding-left: 24px; } .outs::before { left: 8px; } .outs > .out::before { left: -16px; width: 16px; } .outs > .out::after { left: -20px; } .outs > .out:last-child > .cut { left: -17px; } .outs .pub { padding: 20px 16px; } .pub.has-photo .pub-photo { max-width: 148px; } .pubs > .pub, .outs .pub { gap: 10px; } }
 ul.list.ol li.yt { --accent: #FF6F66; }
 /* research results and competition works (2026-12-28): line pictures that act out each piece of work.
    They move only while on screen, and hold their finished frame when reduced motion is set. */
@@ -998,6 +1014,22 @@ ul.list.ol li.yt { --accent: #FF6F66; }
         <p>目標是在模型吐出第一個字之前完成判斷。此為研究構想示意，成效仍在驗證中。</p>
       </figure>
       <div class="pubs">
+        <article class="pub is-on">
+          <div class="when"><span class="pub-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5M10 3v5.5L4.8 18a2 2 0 0 0 1.8 3h10.8a2 2 0 0 0 1.8-3L14 8.5V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 15h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>2026–</span></div>
+          <div>
+            <p class="venue" data-en="Capstone team advised by Prof. Ching-Hao Mao">毛敬豪老師專題團隊</p>
+            <p class="paper zh" data-en="LLM jailbreak detection">LLM 越獄偵測研究</p>
+            <p class="lead" data-en="Can a jailbreak be caught before the model says anything? We read the model’s hidden states to build a detector.">能不能在模型開口前抓到越獄攻擊？我們讀取模型內部的隱藏狀態，建立偵測器。</p>
+            <div class="meta"><span class="pill on" data-en="Ongoing">進行中</span><span class="pill role">專題組長</span></div>
+            <details class="more">
+              <summary data-en="Method and findings so far">方法與目前發現</summary>
+              <p class="authors" data-en="We also test whether published ways of looking inside a model can be trusted. Under pre-registered rules, we found that the public Jacobian lens matches the model less closely than the logit lens at the position our detector reads (top-10 agreement 0.266 vs. 0.355), so the work now builds on the raw hidden states.">我們也驗證公開的模型透視方法是否可靠。依事先登記（pre-registered）的規則，查出公開的 Jacobian lens 在偵測器讀取的位置不如 logit lens 貼合模型（top-10 一致率 0.266 對 0.355），並將研究改為以原始隱藏狀態為基礎。</p>
+            </details>
+          </div>
+        </article>
+        <div class="outs">
+          <p class="pub-kind" data-en="From this project">這個專題的成果</p>
+          <div class="out" style="--c: var(--ok)">
         <article class="pub is-ok has-photo">
           <div class="when"><span class="pub-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 19l4-4 4 4M12 15v-2M7.5 8h9M7.5 11h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>2026</span></div>
           <div>
@@ -1009,6 +1041,8 @@ ul.list.ol li.yt { --accent: #FF6F66; }
           </div>
           <figure class="pub-photo"><a href="twfr2026-certificate.jpg" target="_blank" rel="noopener"><img src="twfr2026-certificate-sm.jpg" alt="2026 台法資安與 AI 聯合研究工作坊證書" data-en-alt="Certificate, 2026 Taiwan–France Joint Research Workshop on Cybersecurity &amp; AI" width="880" height="620" loading="lazy"></a></figure>
         </article>
+          </div>
+          <div class="out" style="--c: var(--accent)"><i class="cut" aria-hidden="true"></i>
         <article class="pub is-wait">
           <div class="when"><span class="pub-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.5 2.8v5.6c0 4.6-3.1 8.6-7.5 10.1-4.4-1.5-7.5-5.5-7.5-10.1V5.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>2027</span></div>
           <div>
@@ -1018,6 +1052,9 @@ ul.list.ol li.yt { --accent: #FF6F66; }
             <div class="meta"><span class="pill wait">審查中</span><span class="pill intl">分堂議程演講投稿（30 分鐘）</span><span class="pill role">講者</span></div>
           </div>
         </article>
+          </div>
+        </div>
+        <p class="pub-kind" data-en="Other research">另一項研究</p>
         <article class="pub is-ok has-photo">
           <div class="when"><span class="pub-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5C4 5 5.3 4 7 4h10c1.7 0 3 1 3 2.5V19l-3-1.5-3 1.5-3-1.5L8 19l-4-1.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8v6M9 11h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>2026</span></div>
           <div>
@@ -1027,15 +1064,6 @@ ul.list.ol li.yt { --accent: #FF6F66; }
             <div class="meta"><span class="pill ok" data-en="Published">已發表</span><span class="pill intl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>研討會摘要 · Short Communication</span><span class="pill role">共同作者</span></div>
           </div>
           <figure class="pub-photo"><a href="amee2026-certificate.jpg" target="_blank" rel="noopener"><img src="amee2026-certificate-sm.jpg" alt="AMEE 2026 作者證書" data-en-alt="Author certificate, AMEE 2026" width="880" height="623" loading="lazy"></a></figure>
-        </article>
-        <article class="pub">
-          <div class="when"><span class="pub-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5M10 3v5.5L4.8 18a2 2 0 0 0 1.8 3h10.8a2 2 0 0 0 1.8-3L14 8.5V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 15h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>2026–</span></div>
-          <div>
-            <p class="venue">LLM 越獄偵測研究</p>
-            <p class="paper zh">毛敬豪老師專題團隊</p>
-            <p class="authors">探討能否在模型輸出前偵測越獄攻擊：讀取模型內部的隱藏狀態來建立偵測器，並驗證公開的模型透視方法是否可靠。我們依事先登記（pre-registered）的規則，查出公開的 Jacobian lens 在偵測器讀取的位置不如 logit lens 貼合模型（top-10 一致率 0.266 對 0.355），並將研究改為以原始隱藏狀態為基礎。上方的 TW–FR 海報與 CYBERSEC 投稿都來自這個專題。</p>
-            <div class="meta"><span class="pill role">專題組長</span></div>
-          </div>
         </article>
       </div>
     </div>
@@ -1628,7 +1656,7 @@ document.getElementById('copy-email').addEventListener('click', function () {
     var pass = flow.querySelector('.pass'), stop = flow.querySelector('.stop'), foot = flow.querySelector(':scope > p');
     var NS = 'http://www.w3.org/2000/svg', cs = getComputedStyle(flow);
     var col = function (v, d) { return (cs.getPropertyValue(v) || '').trim() || d; };
-    var C = { line: col('--line2', '#323842'), muted: col('--muted', '#a2a7ae'), bg: col('--bg', '#0c0e11'), accent: col('--accent', '#8EA4FF'), ok: col('--ok', '#6fd3a8'), stop: '#ff8a7a', ink: col('--ink', '#ebe8e2') };
+    var C = { line: col('--line2', '#323842'), muted: col('--muted', '#a2a7ae'), bg: col('--bg', '#0c0e11'), accent: col('--accent', '#8EA4FF'), ok: col('--ok', '#45B07A'), stop: '#ff8a7a', ink: col('--ink', '#ebe8e2') };
     var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
     var seg = function (t, a, b) { return clamp((t - a) / (b - a)); };
     var out = function (k) { return 1 - Math.pow(1 - k, 3); };
