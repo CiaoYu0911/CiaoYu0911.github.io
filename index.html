@@ -76,6 +76,18 @@ All rights reserved. Do not copy, republish or adapt without written permission.
 .pub-links { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .pub-links a { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--accent); text-decoration: none; padding: 4px 12px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 8px; }
 .pub-links a:hover { background: var(--accent-soft); }
+/* certificates open over the page */
+.cv { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; }
+.cv[open] { display: grid; place-items: center; }
+.cv::backdrop { background: rgba(6, 9, 12, .88); }
+.cv img { display: block; width: auto; height: auto; max-width: min(94vw, 1200px); max-height: calc(100vh - 136px); max-height: calc(100dvh - 136px); border-radius: 8px; opacity: 0; transform: scale(.97); transition: opacity .2s ease, transform .2s ease; }
+.cv img.ready { opacity: 1; transform: none; }
+.cv button { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(255, 255, 255, .24); border-radius: 50%; background: rgba(21, 29, 36, .9); color: #E4EAEF; cursor: pointer; }
+.cv button:hover { background: #26313A; }
+.cv button:focus-visible { outline: 2px solid #E4EAEF; outline-offset: 2px; }
+.cv svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+@media (max-height: 500px) { .cv img { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); max-width: calc(100vw - 136px); } }
+html.cv-on { overflow: hidden; }
 .pub-links svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .pub .authors { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
 .pub .authors b { color: var(--ink); font-weight: 600; }
@@ -1800,6 +1812,36 @@ document.getElementById('copy-email').addEventListener('click', function () {
     ul.classList.add('cascade');
     once(ul, function () { ul.classList.add('in'); }, '0px 0px -6% 0px');
   });
+})();
+// Certificates open over the page; the X, a tap outside, Esc or the phone's Back closes them
+(function () {
+  var links = document.querySelectorAll('a[href$="-certificate.jpg"]'), root = document.documentElement;
+  if (!links.length || !window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
+  var box = document.createElement('dialog'), img = new Image(), shut = document.createElement('button');
+  box.className = 'cv'; shut.type = 'button';
+  shut.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  box.appendChild(img); box.appendChild(shut); document.body.appendChild(box);
+  img.onload = function () { img.classList.add('ready'); };
+  [].forEach.call(links, function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      var en = root.lang.indexOf('en') === 0, pic = a.querySelector('img');
+      img.classList.remove('ready');
+      img.alt = pic ? pic.alt : en ? 'ASUS × Dcard Campus Ambassador certificate' : 'ASUS × Dcard 校園大使證書';
+      box.setAttribute('aria-label', img.alt); shut.setAttribute('aria-label', en ? 'Close' : '關閉');
+      img.src = a.href;
+      root.style.paddingRight = (innerWidth - root.clientWidth) + 'px';
+      root.classList.add('cv-on'); box.showModal();
+      history.pushState({ cv: 1 }, '');
+    });
+  });
+  box.addEventListener('click', function (e) { if (e.target !== img) box.close(); });
+  box.addEventListener('close', function () {
+    root.classList.remove('cv-on'); root.style.paddingRight = ''; img.removeAttribute('src');
+    if (history.state && history.state.cv) history.back();
+  });
+  addEventListener('popstate', function () { if (box.open) box.close(); });
 })();
 // Certificate thumbnails: with a mouse, tilt toward the cursor, a glare follows it and a sheen sweeps once;
 // on touch screens the sheen sweeps once when the certificate scrolls into view.
