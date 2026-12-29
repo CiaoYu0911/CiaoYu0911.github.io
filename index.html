@@ -647,6 +647,13 @@ header.hero::before { content: none; }
 .avatar::before { animation: none; opacity: .5; }
 .av-clip { transition: box-shadow .5s ease-out; }
 .avatar.lit .av-clip { box-shadow: 0 0 0 3px var(--accent), 0 0 0 11px color-mix(in srgb, var(--accent) 20%, transparent); }
+/* light dots: sideways swipes draw light, up and down still scrolls; a long press makes the shield, not a text menu */
+header.hero { touch-action: pan-y pinch-zoom; -webkit-touch-callout: none; }
+@media (hover: none) { header.hero { -webkit-user-select: none; user-select: none; } }
+.avatar.block .av-clip { box-shadow: 0 0 0 3px #ff7a6a, 0 0 0 11px rgba(255,122,106,.22); }
+.hero .hero-grid > div > * { transition: opacity .3s ease; }
+.hero.holding .field { z-index: 2; }
+.hero.holding .hero-grid > div > * { opacity: .28; }
 /* one light travels round the research card, then stops; pointing at the card runs it again */
 @property --beam { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .flow::before { content: ""; position: absolute; inset: -1px; border-radius: 11px; padding: 1.5px; pointer-events: none; opacity: 0; z-index: 2;
@@ -2166,84 +2173,158 @@ var Explainer = (function () {
 </script>
 
 <script>
-// Hidden-state field (2026-12-28). The dots behind the hero stand for a model's hidden states. A prompt crosses
-// them as a point of light, reaches the portrait, sends a ripple through the dots and travels on. Decoration only;
-// what the research does is explained in the research section.
+// Hidden-state field. The dots behind the hero stand for a model's hidden states. A blue prompt crosses them as a
+// point of light, reaches the portrait and travels on. Now and then a red one, a jailbreak, comes in: a tap breaks it
+// up, and if nobody taps, the portrait's ring stops it. A finger or mouse lights the dots it passes, and a long press
+// gathers them into a shield. Decoration only; what the research does is explained in the research section.
 (function () {
   var hero = document.getElementById('top'), cv = document.getElementById('field'), av = hero && hero.querySelector('.avatar');
   if (!cv || !av || !cv.getContext) return;
   var g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var ACC = [142, 164, 255], BASE = [104, 116, 150];
-  var W = 0, H = 0, P = 22, G = { x: 0, y: 0, r: 0 }, tx = 0, dots = [], rip = [], mouse = null, raf = 0, last = 0, clock = 0, run = -1, hit = false, seen = true;
-  var CYCLE = 6.4, TRAVEL = 2.6;
+  var ACC = [142, 164, 255], RED = [255, 122, 106], BASE = [104, 116, 150];
+  var W = 0, H = 0, P = 22, G = { x: 0, y: 0, r: 0 }, tx = 0, dots = [], rip = [], bits = [], trail = [], mouse = null, raf = 0, last = 0, clock = 0, seen = true;
+  var run = { n: 0, bad: false, t: 0, hit: false, dead: false }, spot = null;
+  var hold = null, held = 0, shield = [], sc = { x: 0, y: 0 }, quietClick = 0;
+  function span() { return run.bad ? 7 : 6.4; }
+  function travel() { return run.bad ? 4.4 : 2.6; }
   function size() {
     var b = hero.getBoundingClientRect(), c = av.querySelector('.av-clip').getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
     W = b.width; H = b.height; P = W < 761 ? 18 : 22;
     cv.width = Math.round(W * d); cv.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
     G = { x: c.left - b.left + c.width / 2, y: c.top - b.top + c.height / 2, r: c.width / 2 };
     var h = hero.querySelector('h1').parentNode.getBoundingClientRect(); tx = W < 761 ? W : Math.min(h.right - b.left, G.x - G.r - 30);
-    dots = [];
+    dots = []; held = 0; if (hold) clearTimeout(hold.id); hold = null; hero.classList.remove('holding');
     for (var y = (H % P) / 2; y < H; y += P) for (var x = (W % P) / 2; x < W; x += P) {
       var dx = x - G.x, dy = y - G.y, dg = Math.sqrt(dx * dx + dy * dy);
       if (dg < G.r + 8) continue;
       // quieter behind the words, and fading out at the top and bottom edges
       var quiet = W < 761 ? .3 : .3 + .7 * Math.min(1, Math.max(0, (x - tx * .55) / (tx * .5)));
-      dots.push({ x: x, y: y, d: dg, q: quiet * Math.min(1, y / 70, (H - y) / 90) });
+      dots.push({ x: x, y: y, q: quiet * Math.min(1, y / 70, (H - y) / 90), to: null });
     }
   }
+  // Shield: points along the outline, each taken by the nearest free dot
+  var S = W < 761 ? 1 : 1.2;
+  function curve(a, b, c, d, n, out) { for (var i = 0; i < n; i++) { var t = i / n, u = 1 - t; out.push([u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]]); } }
+  function outline() {
+    var o = [], half = [];
+    curve([0, -84], [22, -70], [44, -62], [68, -60], 8, half); curve([68, -60], [70, 6], [58, 58], [0, 88], 16, half);
+    half.forEach(function (p) { o.push(p); if (p[0] > .5) o.push([-p[0], p[1]]); }); o.push([0, 88]);
+    return o;
+  }
+  function gather(x, y) {
+    S = W < 761 ? 1 : 1.2;
+    sc = { x: Math.max(80 * S, Math.min(W - 80 * S, x)), y: Math.max(100 * S, Math.min(H - 100 * S, y)) };
+    dots.forEach(function (p) { p.to = null; });
+    shield = outline().map(function (o) { return { x: sc.x + o[0] * S, y: sc.y + o[1] * S }; });
+    shield.forEach(function (s) {
+      var best = null, bd = 1e9;
+      for (var i = 0; i < dots.length; i++) if (!dots[i].to) { var dx = dots[i].x - s.x, dy = dots[i].y - s.y, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; best = dots[i]; } }
+      if (best) best.to = s;
+    });
+  }
+  function burst(x, y, c) {
+    for (var i = 0; i < 14; i++) { var a = i / 14 * 6.283 + Math.random() * .4, v = 60 + Math.random() * 110; bits.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, c: c, r: 1.4 + Math.random() * 1.6 }); }
+  }
   function mix(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
-  function draw(t) {
-    var u = t % CYCLE, k = Math.min(1, u / TRAVEL), e = k * k * (3 - 2 * k);
-    var x0 = -60, xh = G.x - G.r - 4, lx = x0 + (xh - x0) * e, ly = G.y + Math.sin(lx / 90) * 26 * (1 - e), col = ACC, on = true;
-    if (u > TRAVEL) {
-      var o = (u - TRAVEL - .35) / 1.1; on = o > 0 && o < 1; lx = G.x + G.r + 4 + (W - G.x - G.r + 60) * Math.max(0, o); ly = G.y;
+  function rgba(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + Math.min(1, a).toFixed(2) + ')'; }
+  // Where the travelling light is now, or null while there is none
+  function where() {
+    var u = run.t, T = travel(), k = Math.min(1, u / T), x0 = -60, xh = G.x - G.r - 4;
+    if (run.dead) return null;
+    if (u <= T) {
+      if (run.bad) {
+        // comes up from below, round the words where it can be seen and tapped, to the ring
+        var ph = W < 761, an = ph ? 1.0 : 2.3, e2 = k * (.6 + .4 * k), v = 1 - e2;
+        var A = ph ? [W * .42, H + 24] : [tx * .5, H + 24], B = ph ? [W + 6, H - 6] : [tx * 1.02, H + 10], C = ph ? [W - 12, G.y + G.r + 130] : [tx + 20, G.y + G.r], D = [G.x + Math.cos(an) * (G.r + 5), G.y + Math.sin(an) * (G.r + 5)];
+        return { x: v * v * v * A[0] + 3 * v * v * e2 * B[0] + 3 * v * e2 * e2 * C[0] + e2 * e2 * e2 * D[0], y: v * v * v * A[1] + 3 * v * v * e2 * B[1] + 3 * v * e2 * e2 * C[1] + e2 * e2 * e2 * D[1] };
+      }
+      var e = k * k * (3 - 2 * k), x = x0 + (xh - x0) * e;
+      return { x: x, y: G.y + Math.sin(x / 90) * 26 * (1 - e) };
     }
+    if (run.bad) return null;
+    var o = (u - T - .35) / 1.1; if (o <= 0 || o >= 1) return null;
+    return { x: G.x + G.r + 4 + (W - G.x - G.r + 60) * o, y: G.y };
+  }
+  function draw(t) {
+    var L = where(), col = run.bad ? RED : ACC; spot = L;
+    var hs = held * held * (3 - 2 * held);
     g.clearRect(0, 0, W, H);
     for (var i = 0; i < dots.length; i++) {
       var p = dots[i], c = BASE, n = Math.sin(p.x * .013 + t * .55) + Math.sin(p.y * .021 - t * .4) + Math.sin((p.x + p.y) * .009 + t * .3);
-      var a = .34 + .2 * n / 3 + (n > 1.3 ? (n - 1.3) * .3 : 0), r = 1.3 + Math.max(0, n) * .22, ox = 0, oy = 0;
-      if (on) {
-        var dx = p.x - lx, dy = p.y - ly, wake = dx < 0 ? 190 : 46, z = Math.exp(-(dx * dx) / (wake * wake) - (dy * dy) / 5200);
+      var a = .34 + .2 * n / 3 + (n > 1.3 ? (n - 1.3) * .3 : 0), r = 1.3 + Math.max(0, n) * .22, ox = 0, oy = 0, f = 0;
+      if (L) {
+        var dx = p.x - L.x, dy = p.y - L.y, wake = dx < 0 ? 190 : 46, z = Math.exp(-(dx * dx) / (wake * wake) - (dy * dy) / 5200);
         if (z > .02) { c = mix(c, col, Math.min(1, z * 1.7)); a += z * .85; r += z * 2.4; }
       }
       for (var j = 0; j < rip.length; j++) {
-        var q = rip[j], ex = p.x - q.x, ey = p.y - q.y, dd = Math.sqrt(ex * ex + ey * ey) || 1, f = (dd - q.r0 - q.t * 430) / 48, w = Math.exp(-f * f) * q.s * Math.max(0, 1 - q.t / 1.9);
+        var q = rip[j], ex = p.x - q.x, ey = p.y - q.y, dd = Math.sqrt(ex * ex + ey * ey) || 1, ff = (dd - q.r0 - q.t * 430) / 48, w = Math.exp(-ff * ff) * q.s * Math.max(0, 1 - q.t / 1.9);
         if (w > .02) { c = mix(c, q.c, Math.min(1, w * 1.6)); a += w * .95; r += w * 2.8; ox += ex / dd * w * 9; oy += ey / dd * w * 9; }
       }
-      if (mouse) {
-        var mx = p.x - mouse.x, my = p.y - mouse.y, m = Math.exp(-(mx * mx + my * my) / 7000);
-        if (m > .02) { c = mix(c, ACC, m); a += m * .5; r += m * 1.1; }
+      if (mouse) { var mx = p.x - mouse.x, my = p.y - mouse.y; f = Math.exp(-(mx * mx + my * my) / 7000); }
+      for (var k = 0; k < trail.length; k++) { var tr = trail[k], ux = p.x - tr.x, uy = p.y - tr.y, m = Math.exp(-(ux * ux + uy * uy) / 1500) * (1 - tr.t / 1.1); if (m > f) f = m; }
+      if (f > .02) { c = mix(c, ACC, Math.min(1, f * 1.3)); a += f * .75; r += f * 1.7; }
+      var show = p.q;
+      if (hs > 0) {
+        if (p.to) { ox += (p.to.x - p.x) * hs; oy += (p.to.y - p.y) * hs; c = mix(c, [196, 207, 255], hs); r += (2.5 - r) * hs; a += (1 - a) * hs; show += (1 - show) * hs; }
+        else { var sx = p.x - sc.x, sy = p.y - sc.y; show *= 1 - hs * .9 * Math.exp(-(sx * sx + sy * sy) / 16000); }
       }
-      a *= p.q; if (a < .02) continue;
-      g.fillStyle = 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + Math.min(1, a).toFixed(2) + ')';
-      g.beginPath(); g.arc(p.x + ox, p.y + oy, r, 0, 6.3); g.fill();
+      a *= show; if (a < .02) continue;
+      g.fillStyle = rgba(c, a); g.beginPath(); g.arc(p.x + ox, p.y + oy, r, 0, 6.3); g.fill();
     }
-    if (on) {
-      var la = lx < tx * .8 ? .55 : 1;
-      var gr = g.createRadialGradient(lx, ly, 0, lx, ly, 26);
-      gr.addColorStop(0, 'rgba(' + col + ',' + .55 * la + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)');
-      g.fillStyle = gr; g.beginPath(); g.arc(lx, ly, 26, 0, 6.3); g.fill();
-      g.fillStyle = 'rgba(244,246,255,' + la + ')'; g.beginPath(); g.arc(lx, ly, 3.6, 0, 6.3); g.fill();
+    if (L) {
+      var la = !run.bad && L.x < tx * .8 ? .55 : 1, R = run.bad ? 32 : 26, gr = g.createRadialGradient(L.x, L.y, 0, L.x, L.y, R);
+      gr.addColorStop(0, rgba(col, .6 * la)); gr.addColorStop(1, rgba(col, 0));
+      g.fillStyle = gr; g.beginPath(); g.arc(L.x, L.y, R, 0, 6.3); g.fill();
+      g.fillStyle = run.bad ? 'rgba(255,226,221,1)' : 'rgba(244,246,255,' + la + ')'; g.beginPath(); g.arc(L.x, L.y, run.bad ? 4.6 : 3.6, 0, 6.3); g.fill();
     }
+    for (var b = 0; b < bits.length; b++) { var s = bits[b], sa = 1 - s.t / .8; g.fillStyle = rgba(s.c, sa); g.beginPath(); g.arc(s.x, s.y, s.r * sa + .3, 0, 6.3); g.fill(); }
   }
   function frame(now) {
     raf = 0; if (!seen || document.hidden) return;
-    var dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt;
-    var n = Math.floor(clock / CYCLE), u = clock % CYCLE;
-    if (n !== run) { run = n; hit = false; }
-    if (!hit && u >= TRAVEL) { hit = true; av.classList.add('lit'); rip.push({ x: G.x, y: G.y, r0: G.r, t: 0, c: ACC, s: 1 }); }
-    if (hit && u >= TRAVEL + 1) av.classList.remove('lit');
+    var dt = Math.min(.05, (now - last) / 1000); last = now; clock += dt; run.t += dt;
+    if (run.t >= span()) run = { n: run.n + 1, bad: (run.n + 1) % 3 === 1, t: 0, hit: false, dead: false };
+    if (!run.hit && !run.dead && run.t >= travel()) {
+      run.hit = true; var bad = run.bad; av.classList.add(bad ? 'block' : 'lit');
+      rip.push({ x: G.x, y: G.y, r0: G.r, t: 0, c: bad ? RED : ACC, s: 1 });
+      if (bad && spot) burst(spot.x, spot.y, RED);
+      setTimeout(function () { av.classList.remove('lit', 'block'); }, 1000);
+    }
+    var pull = hold && hold.on ? 1 : 0; held += (pull - held) * Math.min(1, dt * (pull ? 7 : 5)); if (held < .003 && !pull) held = 0;
     rip.forEach(function (q) { q.t += dt; }); rip = rip.filter(function (q) { return q.t < 1.9; });
+    trail.forEach(function (q) { q.t += dt; }); trail = trail.filter(function (q) { return q.t < 1.1; });
+    bits.forEach(function (q) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - 2.2 * dt; q.vy *= 1 - 2.2 * dt; }); bits = bits.filter(function (q) { return q.t < .8; });
     draw(clock); raf = requestAnimationFrame(frame);
   }
   function go() { if (!raf && !still && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function at(e) { var b = hero.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; }
+  function near(p, d) { return run.bad && spot && Math.hypot(p.x - spot.x, p.y - spot.y) < d; }
+  function stop(p) { burst(spot.x, spot.y, RED); rip.push({ x: spot.x, y: spot.y, r0: 0, t: 0, c: ACC, s: 1 }); run.dead = true; run.t = Math.max(run.t, travel() - .8); }
+  function drop() { if (hold) { clearTimeout(hold.id); hero.classList.remove('holding'); if (hold.on) { quietClick = performance.now(); rip.push({ x: sc.x, y: sc.y, r0: 50, t: 0, c: ACC, s: .9 }); } } hold = null; }
   size();
-  if (still) { rip = [{ x: G.x, y: G.y, r0: G.r, t: .35, c: ACC, s: 1 }]; draw(TRAVEL + .4); }
-  if (window.ResizeObserver) new ResizeObserver(function () { size(); if (still) draw(TRAVEL + .4); }).observe(hero);
-  if (still) return;
-  hero.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; var b = hero.getBoundingClientRect(); mouse = { x: e.clientX - b.left, y: e.clientY - b.top }; });
+  if (window.ResizeObserver) new ResizeObserver(function () { size(); if (still) draw(0); }).observe(hero);
+  if (still) { run.t = 3; draw(0); return; }
+  hero.addEventListener('pointerdown', function (e) {
+    if (e.button || !e.isPrimary || e.target.closest('a, button')) return;
+    var p = at(e);
+    if (near(p, e.pointerType === 'mouse' ? 34 : 52)) { quietClick = performance.now() + 400; stop(p); return; }
+    if (e.pointerType !== 'mouse') trail.push({ x: p.x, y: p.y, t: 0 });
+    drop(); var h = hold = { x: p.x, y: p.y, on: false, id: 0 };
+    h.id = setTimeout(function () { if (hold !== h) return; h.on = true; hero.classList.add('holding'); gather(h.x, h.y); var s = window.getSelection && getSelection(); if (s) s.removeAllRanges(); }, 420);
+  });
+  hero.addEventListener('pointermove', function (e) {
+    var p = at(e);
+    if (hold && !hold.on && Math.hypot(p.x - hold.x, p.y - hold.y) > 10) drop();
+    if (e.pointerType === 'mouse') { mouse = p; hero.style.cursor = near(p, 34) ? 'pointer' : ''; return; }
+    if (near(p, 40)) { quietClick = performance.now() + 400; stop(p); }
+    var l = trail[trail.length - 1]; if (!l || Math.hypot(p.x - l.x, p.y - l.y) > 14) { trail.push({ x: p.x, y: p.y, t: 0 }); if (trail.length > 28) trail.shift(); }
+  });
+  ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, drop); });
   hero.addEventListener('pointerleave', function () { mouse = null; });
-  hero.addEventListener('click', function (e) { if (e.target.closest('a, button')) return; var b = hero.getBoundingClientRect(); if (rip.length < 5) rip.push({ x: e.clientX - b.left, y: e.clientY - b.top, r0: 0, t: 0, c: ACC, s: .9 }); });
+  hero.addEventListener('contextmenu', function (e) { if (hold && hold.on) e.preventDefault(); });
+  hero.addEventListener('click', function (e) {
+    if (e.target.closest('a, button') || performance.now() < quietClick + 300) return;
+    var p = at(e); if (rip.length < 5) rip.push({ x: p.x, y: p.y, r0: 0, t: 0, c: ACC, s: .9 });
+  });
   if (window.IntersectionObserver) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; go(); }).observe(hero);
   document.addEventListener('visibilitychange', go);
   go();
