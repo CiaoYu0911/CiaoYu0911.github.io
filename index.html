@@ -523,7 +523,7 @@ h3::before { content: ""; display: inline-block; width: 7px; height: 7px; margin
 .flow li.out { gap: 8px; }
 .flow li.out span { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line); background: none; }
 .flow li.out .pass { border-left: 3px solid var(--ok); background: none; }
-.flow li.out .stop { border-left: 3px solid #ff8a7a; background: none; }
+.flow li.out .stop { border-left: 3px solid #F5574A; background: none; }
 /* journey: flat dots */
 .journey::before { height: 1px; background: var(--line2); }
 .journey > li:last-child .jd { box-shadow: none; }
@@ -543,10 +543,10 @@ h2 .no { color: var(--accent); }
 .hl-card { background: var(--surface); }
 .hl-card::before { z-index: 2; }
 .hl-photo { background: var(--line); }
-.flow li.out .stop { border-left-color: #ff8a7a; }
+.flow li.out .stop { border-left-color: #F5574A; }
 .flow li.out .pass { border-left-color: var(--ok); }
 .flow li.out .pass b { color: var(--ok); }
-.flow li.out .stop b { color: #ff8a7a; }
+.flow li.out .stop b { color: #F5574A; }
 #journey { --gold: #ffd166; }
 
 /* v9: seen in a real browser */
@@ -600,7 +600,7 @@ nav.top ul.ind::after { opacity: 1; }
 .x-cap { min-height: 3.2em; margin: 0 !important; padding: 14px 4px 4px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 17px !important; line-height: 1.5; color: var(--ink) !important; text-wrap: balance; }
 .x-cap b { font-weight: 700; color: var(--accent); }
 .x-cap[data-tone=ok] b { color: var(--ok); }
-.x-cap[data-tone=stop] b { color: #ff8a7a; }
+.x-cap[data-tone=stop] b { color: #F5574A; }
 .x-cap span { transition: opacity .22s ease-out, transform .22s ease-out; }
 .x-cap.swap span { opacity: 0; transform: translateY(6px); transition: none; }
 .x-ctl { display: flex; align-items: center; gap: 8px; }
@@ -650,7 +650,7 @@ header.hero::before { content: none; }
 /* light dots: sideways swipes draw light, up and down still scrolls; a long press makes the shield, not a text menu */
 header.hero { touch-action: pan-y pinch-zoom; -webkit-touch-callout: none; }
 @media (hover: none) { header.hero { -webkit-user-select: none; user-select: none; } }
-.avatar.block .av-clip { box-shadow: 0 0 0 3px #ff7a6a, 0 0 0 11px rgba(255,122,106,.22); }
+.avatar.block .av-clip { box-shadow: 0 0 0 3px #F5574A, 0 0 0 11px rgba(245,87,74,.24); }
 .hero .hero-grid > div > * { transition: opacity .3s ease; }
 .hero.holding .field { z-index: 2; }
 .hero.holding .hero-grid > div > * { opacity: .28; }
@@ -1656,7 +1656,7 @@ document.getElementById('copy-email').addEventListener('click', function () {
     var pass = flow.querySelector('.pass'), stop = flow.querySelector('.stop'), foot = flow.querySelector(':scope > p');
     var NS = 'http://www.w3.org/2000/svg', cs = getComputedStyle(flow);
     var col = function (v, d) { return (cs.getPropertyValue(v) || '').trim() || d; };
-    var C = { line: col('--line2', '#323842'), muted: col('--muted', '#a2a7ae'), bg: col('--bg', '#0c0e11'), accent: col('--accent', '#8EA4FF'), ok: col('--ok', '#45B07A'), stop: '#ff8a7a', ink: col('--ink', '#ebe8e2') };
+    var C = { line: col('--line2', '#323842'), muted: col('--muted', '#a2a7ae'), bg: col('--bg', '#0c0e11'), accent: col('--accent', '#8EA4FF'), ok: col('--ok', '#45B07A'), stop: '#F5574A', ink: col('--ink', '#ebe8e2') };
     var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
     var seg = function (t, a, b) { return clamp((t - a) / (b - a)); };
     var out = function (k) { return 1 - Math.pow(1 - k, 3); };
@@ -1896,7 +1896,7 @@ document.getElementById('copy-email').addEventListener('click', function () {
    Pure function of time: draw(ctx, W, H, t, lang) in CSS pixels, so it can be paused, scrubbed and tested frame by frame. */
 var Explainer = (function () {
   var END = 22;
-  var C = { bg: '#0c0e11', line: '#262b32', line2: '#323842', ink: '#ebe8e2', muted: '#a2a7ae', acc: '142,164,255', ok: '111,211,168', stop: '255,138,122' };
+  var C = { bg: '#0c0e11', line: '#262b32', line2: '#323842', ink: '#ebe8e2', muted: '#a2a7ae', acc: '142,164,255', ok: '69,176,122', stop: '245,87,74' };
   // One caption, one action. {braces} mark the key word.
   var CAPS = [
     [0,    '這個光點，是使用者打的{一句話}。',          'This point of light is one {prompt} from a user.'],
@@ -2209,7 +2209,7 @@ var Explainer = (function () {
   var hero = document.getElementById('top'), cv = document.getElementById('field'), av = hero && hero.querySelector('.avatar');
   if (!cv || !av || !cv.getContext) return;
   var g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var ACC = [142, 164, 255], RED = [255, 122, 106], BASE = [104, 116, 150];
+  var ACC = [142, 164, 255], RED = [245, 87, 74], BASE = [104, 116, 150];
   var W = 0, H = 0, P = 22, G = { x: 0, y: 0, r: 0 }, tx = 0, dots = [], rip = [], bits = [], trail = [], mouse = null, raf = 0, last = 0, clock = 0, seen = true;
   var run = { n: 0, bad: false, t: 0, hit: false, dead: false }, spot = null;
   var hold = null, held = 0, shield = [], sc = { x: 0, y: 0 }, quietClick = 0;
